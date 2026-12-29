@@ -37,7 +37,9 @@ jobs:
   test:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
-    runs-on: macos-26 # Only GitHub's own machines: anyone can open a pull request here.
+    # Intel, because GitHub often has no Apple silicon to spare. build.sh --dmg builds for both anyway.
+    # Only GitHub's own machines: anyone can open a pull request here.
+    runs-on: macos-26-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
