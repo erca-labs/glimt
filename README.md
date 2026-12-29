@@ -1,5 +1,7 @@
 # Glimt
 
+[![Glimt's window under the menu bar of a Mac, with screenshots of a train ticket, a chat and a chart](docs/glimt.webp)](https://ercadev.github.io/glimt/)
+
 Every screenshot, one click away. A Mac app that keeps every screenshot in the menu bar and copies each new one, ready to paste.
 
 - Take a screenshot as usual (⇧⌘3, ⇧⌘4 or ⇧⌘5). It is saved in Pictures › Screenshots and copied.
@@ -23,6 +25,7 @@ Set `GLIMT_PICTURES` to a folder when running the tests to get a picture of the 
 ## Landing page
 
 `site/public` is the whole page, as plain files without a build step: `python3 -m http.server --directory site/public`.
+`site/pictures/share.mjs` draws the picture above and the one for shared links from the page itself.
 GitHub Pages puts it on [ercadev.github.io/glimt](https://ercadev.github.io/glimt/) when it changes on `main`.
 The screenshots in it are made up, and drawn from `site/pictures`. The map is © OpenStreetMap contributors, so keep that line in
 the picture. The photos are CC0, by [Snufkin](https://stocksnap.io/photo/cinnamon-roll-Z60VG68WD0),
