@@ -54,7 +54,8 @@ jobs:
           kill $!
       - name: Pictures of the windows
         continue-on-error: true
-        run: mkdir pictures && GLIMT_PICTURES="$PWD/pictures" swift test --skip-build --filter Pictures
+        timeout-minutes: 2
+        run: mkdir pictures && GLIMT_PICTURES="$PWD/pictures" swift test --skip-build --filter testPicturesOfEveryState
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pictures
