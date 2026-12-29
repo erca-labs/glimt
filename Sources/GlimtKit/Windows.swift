@@ -44,24 +44,23 @@ struct SettingsView: View {
                     Button("Move from Desktop…") { model.moveFromDesktop() }.glassButton().disabled(!settings.isOn)
                 }
             }
-            if settings.isOn {
-                Section {
-                    LabeledContent {
-                        Text(library.shots.size)
-                    } label: {
-                        Text("Space used")
-                        Text(library.shots.summary)
-                    }
-                    Picker(selection: cleanUp(\.months)) {
-                        Text("Never").tag(Int?.none)
-                        ForEach(CleanUp.ages, id: \.self) { Text("After \(CleanUp.age($0))").tag(Int?.some($0)) }
-                    } label: {
-                        Text("Move old ones to the Trash")
-                        Text("Glimt then does it by itself. They stay in the Trash until you empty it.")
-                    }
-                    Toggle("Only recordings", isOn: cleanUp(\.onlyRecordings)).disabled(model.cleanUp.months == nil)
-                }.disabled(library.folderIsMissing || library.folderIsBlocked)
-            }
+            // Always here, so that the window doesn't change its height when Glimt is turned on.
+            Section {
+                LabeledContent {
+                    Text(settings.isOn ? library.shots.size : "–")
+                } label: {
+                    Text("Space used")
+                    Text(settings.isOn ? library.shots.summary : "Glimt is off")
+                }
+                Picker(selection: cleanUp(\.months)) {
+                    Text("Never").tag(Int?.none)
+                    ForEach(CleanUp.ages, id: \.self) { Text("After \(CleanUp.age($0))").tag(Int?.some($0)) }
+                } label: {
+                    Text("Move old ones to the Trash")
+                    Text("Glimt then does it by itself. They stay in the Trash until you empty it.")
+                }
+                Toggle("Only recordings", isOn: cleanUp(\.onlyRecordings)).disabled(model.cleanUp.months == nil)
+            }.disabled(!settings.isOn || library.folderIsMissing || library.folderIsBlocked)
             if updates.isAvailable {
                 Section {
                     Toggle(isOn: $updates.checksAutomatically) {

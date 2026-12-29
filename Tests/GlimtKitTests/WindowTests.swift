@@ -76,15 +76,14 @@ final class WindowTests: XCTestCase {
             if name == "settings" {
                 try box.settings.turnOn()
                 try await check("turned on")
-                XCTAssertGreaterThan(window.frame.height, before + 50, "How much space they take is shown")
+                XCTAssertEqual(window.frame.height, before, accuracy: 1.5, "As high when Glimt is on as when it is off")
                 box.settings.turnOff()
-                try await check("turned off")
             } else {
                 try box.settings.turnOn()
                 try await check("next step")
                 XCTAssertLessThan(window.frame.height, before - 50, "The next step is lower")
             }
-            XCTAssertLessThan(resizes.count, 7, name)
+            XCTAssertLessThan(resizes.count, 5, name)
             window.close()
         }
     }
@@ -114,6 +113,7 @@ final class WindowTests: XCTestCase {
         try await picture(WelcomeView(model: model, shortcut: "⇧⌘2", icon: icon) {}, "welcome")
         try await picture(WelcomeView(model: model, shortcut: "⇧⌘2", icon: icon) {}, "welcome-dark", dark: true)
         try await panel("off", dark: true)
+        try await picture(SettingsView(model: model, hotKey: HotKey(defaults: box.own)), "settings-off")
         try box.settings.turnOn()
         await until("loading") { model.library.hasLoaded }
         try await panel("empty")
