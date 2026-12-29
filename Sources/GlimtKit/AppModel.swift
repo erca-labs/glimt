@@ -51,7 +51,7 @@ public final class AppModel: ObservableObject {
     private var closedAt = Date.distantPast
     /// How long after the window was closed old ones can go. Something in it may just have been copied or dropped as a file.
     var rest: TimeInterval = 3600
-    /// The tests have a Trash and an answer of their own.
+    /// The tests have a Trash and answers of their own.
     var toTrash: @Sendable (URL) throws -> URL? = { url in
         var place: NSURL?
         try FileManager.default.trashItem(at: url, resultingItemURL: &place)
@@ -66,6 +66,7 @@ public final class AppModel: ObservableObject {
         NSApp.activate(ignoringOtherApps: true)
         return alert.runModal() == .alertFirstButtonReturn
     }
+    var onError: (Error) -> Void = { NSApp.activate(ignoringOtherApps: true); NSAlert(error: $0).runModal() }
     @Published var showsUndo = false
     /// Counts openings, so the grid can start from the top.
     @Published private(set) var openings = 0
@@ -211,12 +212,16 @@ public final class AppModel: ObservableObject {
 
     func undoTrash() {
         guard let last = trashed.popLast() else { return }
-        var problem: Error?
+        var problem: Error?, left: [Trashed] = []
         for one in last {
             let home = FileManager.default.freeURL(for: one.from.lastPathComponent, in: one.from.deletingLastPathComponent())
             library.expect(home)
-            do { try FileManager.default.moveItem(at: one.to, to: home) } catch { problem = problem ?? error }
+            do { try FileManager.default.moveItem(at: one.to, to: home) } catch {
+                problem = problem ?? error
+                if FileManager.default.fileExists(atPath: one.to.path) { left.append(one) }
+            }
         }
+        if !left.isEmpty { trashed.append(left) } // ⌘Z tries them again.
         if let problem { show(problem) }
         showsUndo = false // ⌘Z still takes back the ones before it.
         library.reload()
@@ -359,7 +364,7 @@ public final class AppModel: ObservableObject {
         return failed
     }
 
-    func show(_ error: Error) { NSApp.activate(ignoringOtherApps: true); NSAlert(error: error).runModal() }
+    func show(_ error: Error) { onError(error) }
     func show(problem: String, _ detail: String) {
         let alert = NSAlert()
         alert.messageText = problem

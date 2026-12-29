@@ -100,6 +100,25 @@ final class CleanUpTests: XCTestCase {
         XCTAssertEqual(questions.count, 1)
     }
 
+    func testUndoCanBeTriedAgain() async throws {
+        for at in 0..<2 { try box.capture("Old \(at).png", age: 200 * day) }
+        let model = model()
+        var problems = 0
+        model.onError = { _ in problems += 1 }
+        await until("loading") { model.library.shots.count == 2 }
+        model.choose(CleanUp(months: 3))
+        await until("them to go") { !model.trashed.isEmpty }
+        try FileManager.default.removeItem(at: box.folder)
+        model.undoTrash()
+        XCTAssertEqual(problems, 1)
+        XCTAssertEqual(model.trashed.map(\.count), [2])
+        try box.settings.createFolder()
+        model.undoTrash()
+        XCTAssertEqual(try names(box.folder), ["Old 0.png", "Old 1.png"])
+        XCTAssertTrue(model.trashed.isEmpty)
+        XCTAssertEqual(problems, 1)
+    }
+
     func testOldOnesGoByThemselvesButNotWhileTheyAreLookedAt() async throws {
         try box.capture("Old.png", age: 200 * day)
         try box.capture("New.png", age: day)
