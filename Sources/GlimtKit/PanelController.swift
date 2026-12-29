@@ -142,7 +142,7 @@ final class PanelController {
             if let field, field.selectedRange().length > 0 { field.copy(nil) } else if let chosen { model.copy(chosen) }
             return true
         case "z":
-            if model.trashed.isEmpty { return NSApp.sendAction(Selector(("undo:")), to: nil, from: nil) }
+            if !model.canUndo { return NSApp.sendAction(Selector(("undo:")), to: nil, from: nil) }
             model.undoTrash()
             return true
         case "v": field?.paste(nil); return true

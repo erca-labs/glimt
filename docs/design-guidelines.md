@@ -93,7 +93,7 @@ How much space the screenshots take is there too, and under it "Move old ones to
 of small screenshots.
 
 - Choosing an age asks first, if any are that old: "Move 830 screenshots and 4 recordings to the Trash?" Cancel changes nothing.
-  ⌘Z in the window puts them all back.
+  ⌘Z in the window puts them all back. If they are still being moved, it stops that and takes back the choice too.
 - After that they go without a word, looked for once an hour. Never while the window is open or within an hour after, because
   something in it may just have been copied or dropped. Opening the window or choosing Never stops it at once.
 - One that is moved to the folder later, or put back from the Trash, counts from that day. Otherwise it would go at once. If the disk

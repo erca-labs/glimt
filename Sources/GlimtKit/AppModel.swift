@@ -48,6 +48,10 @@ public final class AppModel: ObservableObject {
     @Published private var proposed: CleanUp?
     /// What is being moved to the Trash now. Only one at a time, so that ⌘Z puts back all that the owner said yes to.
     private var cleaning: Task<Void, Never>?
+    /// While those the owner said yes to are being moved: how many there were in `trashed` before them.
+    private var batch: Int?
+    private var undoesBatch = false
+    var canUndo: Bool { batch != nil || !trashed.isEmpty }
     private var closedAt = Date.distantPast
     /// How long after the window was closed old ones can go. Something in it may just have been copied or dropped as a file.
     var rest: TimeInterval = 3600
@@ -211,6 +215,8 @@ public final class AppModel: ObservableObject {
     }
 
     func undoTrash() {
+        // The latest is still being moved. It stops, all of it comes back, and the choice is undone too.
+        if let batch, trashed.count <= batch { undoesBatch = true; return }
         guard let last = trashed.popLast() else { return }
         var problem: Error?, left: [Trashed] = []
         for one in last {
@@ -261,10 +267,18 @@ public final class AppModel: ObservableObject {
             }
             settings.cleanUp = new
             guard !old.isEmpty else { return }
+            let place = trashed.count
+            batch = place
             cleaning = Task {
-                let moved = await moveToTrash(old) { true }
-                cleaning = nil
-                if !moved.isEmpty { trashed.append(moved) }
+                let moved = await moveToTrash(old) { !undoesBatch }
+                let undoes = undoesBatch
+                (cleaning, batch, undoesBatch) = (nil, nil, false)
+                if !moved.isEmpty { trashed.insert(moved, at: min(place, trashed.count)) }
+                if undoes {
+                    settings.cleanUp = before // Or the rest would go by themselves later.
+                    if !moved.isEmpty { undoTrash() }
+                    return
+                }
                 library.reload()
                 let left = old.filter(\.isUnchanged).count
                 if left > 0 { show(problem: "\(left) couldn’t be moved to the Trash", "They are still in the folder.") }

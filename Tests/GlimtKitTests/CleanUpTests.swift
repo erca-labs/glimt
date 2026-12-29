@@ -100,6 +100,24 @@ final class CleanUpTests: XCTestCase {
         XCTAssertEqual(questions.count, 1)
     }
 
+    func testUndoInTheMiddlePutsAllBack() async throws {
+        for at in 0..<6 { try box.capture("Old \(at).png", age: 200 * day) }
+        let model = model(), move = model.toTrash
+        model.toTrash = { url in Thread.sleep(forTimeInterval: 0.3); return try move(url) }
+        await until("loading") { model.library.shots.count == 6 }
+        model.choose(CleanUp(months: 3))
+        await until("the first to go") { (try? self.names(self.trash).count) ?? 0 > 0 }
+        XCTAssertTrue(model.canUndo)
+        model.undoTrash()
+        await until("the end") { !model.canUndo }
+        XCTAssertEqual(try names(box.folder).count, 6)
+        XCTAssertEqual(try names(trash), [])
+        XCTAssertNil(box.settings.cleanUp.months, "Or those that weren't moved yet would go later")
+        model.moveOldToTrash()
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertEqual(try names(box.folder).count, 6)
+    }
+
     func testUndoCanBeTriedAgain() async throws {
         for at in 0..<2 { try box.capture("Old \(at).png", age: 200 * day) }
         let model = model()
