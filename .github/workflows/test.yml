@@ -1,9 +1,9 @@
+# Only a Mac can build and test Glimt, but the landing page and the texts don't need one.
+# There is no run on main: a pull request has to be up to date with it, so what is merged is what was tested.
 name: Test
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
@@ -13,7 +13,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.look.outputs.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # The merge, and main before it.
+          persist-credentials: false
+      - id: look
+        name: Can the app be affected?
+        run: |
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          echo "$files"
+          # Whatever isn't listed here is tested.
+          others='^(site|docs|brand|\.github/ISSUE_TEMPLATE)/|^\.github/(dependabot|workflows/(pages|release))\.yml$|^[^/]*\.md$|^LICENSE$'
+          if [ -n "$files" ] && ! grep -qvE "$others" <<< "$files"; then app=false; else app=true; fi
+          echo "app=$app" | tee -a "$GITHUB_OUTPUT"
+
+  # Main needs this job. GitHub counts it as passed when it is skipped, so it also runs if the job above failed.
   test:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: macos-26 # Only GitHub's own machines: anyone can open a pull request here.
     timeout-minutes: 20
     steps:
