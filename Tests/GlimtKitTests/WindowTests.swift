@@ -34,7 +34,8 @@ final class WindowTests: XCTestCase {
         XCTAssertLessThan(grouped.timeIntervalSince(start), 1)
     }
 
-    /// The settings once froze Glimt: the window and macOS disagreed about its size, until macOS gave up.
+    /// The settings once froze Glimt: SwiftUI and macOS shrank the window by half a point again and again, until macOS gave up.
+    /// It then throws an exception, which fails the test or ends it.
     func testWindowsSettleOnASize() async throws {
         final class Resizes: NSObject {
             var count = 0
@@ -52,16 +53,32 @@ final class WindowTests: XCTestCase {
             updates.found(nil)
             let window = GlassWindow(view), resizes = Resizes()
             window.isReleasedWhenClosed = false
-            NotificationCenter.default.addObserver(resizes, selector: #selector(Resizes.resized), name: NSWindow.didResizeNotification, object: window)
             window.center()
+            let top = window.frame.maxY
+            NotificationCenter.default.addObserver(resizes, selector: #selector(Resizes.resized), name: NSWindow.didResizeNotification, object: window)
+            defer { NotificationCenter.default.removeObserver(resizes) }
+            func check(_ when: String) async throws {
+                try await Task.sleep(for: .milliseconds(400))
+                let content = NSHostingController(rootView: view).sizeThatFits(in: CGSize(width: 1000, height: 1000)).height
+                let bar = window.frame.height - window.contentLayoutRect.height
+                XCTAssertEqual(window.frame.height, content + bar, accuracy: 1.5, "\(name), \(when): as high as its content")
+                XCTAssertEqual(window.frame.maxY, top, "\(name), \(when): the title stays where it is")
+            }
             window.orderFrontRegardless()
-            try await Task.sleep(for: .milliseconds(500))
+            try await check("opened")
             updates.found("1.2") // The button gets another text while the window is open.
-            try await Task.sleep(for: .milliseconds(500))
-            XCTAssertLessThan(resizes.count, 10, name)
-            XCTAssertGreaterThan(window.frame.height, 200, name)
-            NotificationCenter.default.removeObserver(resizes)
-            window.orderOut(nil)
+            try await check("with an update")
+            window.close()
+            window.orderFrontRegardless()
+            try await check("opened again")
+            let before = window.frame.height
+            if name == "welcome" {
+                try box.settings.turnOn()
+                try await check("next step")
+                XCTAssertLessThan(window.frame.height, before - 50, "The next step is lower")
+            }
+            XCTAssertLessThan(resizes.count, 5, name)
+            window.close()
         }
     }
 
