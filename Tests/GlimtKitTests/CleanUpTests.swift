@@ -143,17 +143,45 @@ final class CleanUpTests: XCTestCase {
         XCTAssertEqual(questions, [])
     }
 
-    func testStopsWhenTheWindowOpens() async throws {
+    /// Starts to move six old ones by itself, slowly, and waits until the first has gone.
+    private func slowly() async throws -> AppModel {
         for at in 0..<6 { try box.capture("Old \(at).png", age: (200 + Double(at)) * day) }
         try await Task.sleep(for: .milliseconds(50))
         box.settings.cleanUp = chosen(3)
         let model = model(), move = model.toTrash
-        model.toTrash = { url in Thread.sleep(forTimeInterval: 0.2); return try move(url) }
-        await until("the first to go") { (try? self.names(self.trash).count) ?? 0 > 0 } // By itself, when Glimt starts.
+        model.toTrash = { url in Thread.sleep(forTimeInterval: 0.4); return try move(url) }
+        await until("the first to go") { (try? self.names(self.trash).count) ?? 0 > 0 }
+        return model
+    }
+
+    func testStopsWhenTheWindowOpens() async throws {
+        let model = try await slowly()
         model.windowOpened()
-        try await Task.sleep(for: .milliseconds(1500))
-        XCTAssertLessThan(try names(trash).count, 6)
-        XCTAssertGreaterThan(try names(box.folder).count, 0)
+        try await Task.sleep(for: .seconds(2.5))
+        XCTAssertLessThan(try names(trash).count, 4)
+    }
+
+    func testStopsWhenTheWindowWasOpenForAMoment() async throws {
+        let model = try await slowly()
+        model.windowOpened()
+        model.windowClosed()
+        try await Task.sleep(for: .seconds(2.5))
+        XCTAssertLessThan(try names(trash).count, 4)
+    }
+
+    func testChoiceIsForgottenIfTheFolderChanges() async throws {
+        let other = box.root.appendingPathComponent("Other")
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        try box.capture("Another.png", in: other, age: 200 * day)
+        let model = try await slowly()
+        model.choose(CleanUp(months: 1)) // Waits for the one that is being moved.
+        box.system.set(other.path, forKey: "location")
+        await until("the other folder") { model.library.shots.map(\.url.lastPathComponent) == ["Another.png"] }
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertEqual(box.settings.cleanUp.folder, box.folder.standardizedFileURL.path)
+        XCTAssertEqual(try names(other), ["Another.png"])
+        XCTAssertNil(model.cleanUp.months)
+        XCTAssertFalse(questions.contains { $0.contains("1 screenshot ") }, "Not asked about the other folder")
     }
 
     func testNoAgeWithoutAQuestionWhileLoading() async throws {

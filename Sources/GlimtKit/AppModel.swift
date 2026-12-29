@@ -242,6 +242,7 @@ public final class AppModel: ObservableObject {
         Task {
             await cleaning?.value
             defer { proposed = nil }
+            guard library.folder?.standardizedFileURL.path == folder else { return } // It was changed in the meantime.
             guard new.months == nil || library.isReadable else {
                 if library.hasLoaded { show(problem: "Glimt can’t see the screenshots now", "Choose an age when the folder is back.") }
                 return
@@ -271,14 +272,16 @@ public final class AppModel: ObservableObject {
         }
     }
 
-    /// Those that have become too old since last time. Never while the owner is looking at them or has just done so, and not a
-    /// part of what ⌘Z puts back: the owner didn't just do this.
+    /// The owner is looking at the screenshots, or has just done so.
+    private var isInUse: Bool { isOpen || Date().timeIntervalSince(closedAt) < rest }
+
+    /// Those that have become too old since last time. Not a part of what ⌘Z puts back: the owner didn't just do this.
     func moveOldToTrash() {
-        guard !isOpen, cleaning == nil, proposed == nil, Date().timeIntervalSince(closedAt) >= rest else { return }
+        guard !isInUse, cleaning == nil, proposed == nil else { return }
         let rule = cleanUp, old = rule.due(library.shots)
         guard !old.isEmpty else { return }
         cleaning = Task {
-            let moved = await moveToTrash(old) { !isOpen && cleanUp == rule }
+            let moved = await moveToTrash(old) { !isInUse && cleanUp == rule }
             cleaning = nil
             if !moved.isEmpty { library.reload() }
         }
