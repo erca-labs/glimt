@@ -46,12 +46,8 @@ jobs:
         with:
           persist-credentials: false
       - run: swift test --parallel --skip testManyScreenshots
-      - run: ./build.sh --dmg
-      - name: The app starts, and stays open
-        run: |
-          build/Glimt.app/Contents/MacOS/Glimt &
-          sleep 8
-          kill $!
+      - name: Speed, with nothing else running
+        run: swift test --skip-build --filter testManyScreenshots
       - name: Pictures of the windows
         continue-on-error: true
         timeout-minutes: 2
@@ -61,5 +57,9 @@ jobs:
           name: pictures
           path: pictures
           retention-days: 14
-      - name: Speed, with nothing else running
-        run: swift test --skip-build --filter testManyScreenshots
+      - run: ./build.sh --dmg
+      - name: The app starts, and stays open
+        run: |
+          build/Glimt.app/Contents/MacOS/Glimt &
+          sleep 8
+          kill $!
