@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: swift test --parallel
+      - run: swift test --parallel --skip testManyScreenshots
       - run: ./build.sh --dmg
       - name: Pictures of the windows
         continue-on-error: true
@@ -55,3 +55,5 @@ jobs:
           name: pictures
           path: pictures
           retention-days: 14
+      - name: Speed, with nothing else running
+        run: swift test --skip-build --filter testManyScreenshots
