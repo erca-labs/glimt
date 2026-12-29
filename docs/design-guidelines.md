@@ -12,7 +12,9 @@ Everything is measured against that sentence. If a control helps with neither, l
 ## Principles
 
 1. **The newest first, and already copied.** Most of the time the right number of clicks is zero: take it, then paste it.
-2. **Nothing disappears by itself.** A screenshot is never gone because time ran out. Nothing is deleted automatically.
+2. **Nothing disappears by itself, unless the owner has asked for it.** Old ones can be moved to the Trash by themselves, but it
+   is off from the start, and it says how many go before it is turned on. Glimt never deletes anything: the Trash is the
+   owner's to empty.
 3. **The screenshots are the interface.** They are big, in their own shapes, and nothing covers them until they are pointed at.
 4. **Say what a click does.** Pointing at a screenshot shows "Copy". No unlabelled icons, apart from "···".
 5. **Everything can be undone.** Marking up is done on a copy, and ⌘Z puts back what was moved to the Trash.
@@ -85,6 +87,16 @@ turn off Apple's thumbnail. Say both plainly. "Open at Login" is a checkbox, on 
 "Glimt Settings" is a small window, opened with ⌘, or from the "···" in the corner, where Quit is too. It is on the same glass as the rest. It has the
 save folder, Copy new screenshots, Apple's thumbnail, Open at Login, the shortcut, Move from Desktop…, and updates. Nothing that macOS already has a
 setting for, such as light and dark. Settings are checkboxes, because a switch in ink looks the same on and off.
+
+How much space the screenshots take is there too, and under it "Move old ones to the Trash": Never, or after 1, 3 or 6 months or
+1 year, and if only recordings should go. It is about age and not size, because then one big recording can't push out hundreds
+of small screenshots.
+
+- Choosing an age asks first, if any are that old: "Move 830 screenshots and 4 recordings to the Trash?" Cancel changes nothing.
+  ⌘Z in the window puts them all back.
+- After that they go without a word, but never while the window is open.
+- One that is moved to the folder later, or put back from the Trash, counts from that day. Otherwise it would go at once.
+- It is only for the folder it was chosen for. In another one it is Never until the owner chooses again.
 
 ## Updates
 

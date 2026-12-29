@@ -2,11 +2,22 @@ import SwiftUI
 
 struct SettingsView: View {
     @ObservedObject var model: AppModel
+    @ObservedObject var library: Library
     @ObservedObject var settings: ScreenshotSettings
     @ObservedObject var updates: Updates
     @ObservedObject var hotKey: HotKey
 
-    init(model: AppModel, hotKey: HotKey) { (self.model, settings, updates, self.hotKey) = (model, model.settings, model.updates, hotKey) }
+    init(model: AppModel, hotKey: HotKey) {
+        (self.model, library, settings, updates, self.hotKey) = (model, model.library, model.settings, model.updates, hotKey)
+    }
+
+    private func cleanUp<Value>(_ part: WritableKeyPath<CleanUp, Value>) -> Binding<Value> {
+        Binding { model.cleanUp[keyPath: part] } set: { value in
+            var new = model.cleanUp
+            new[keyPath: part] = value
+            model.choose(new)
+        }
+    }
 
     var body: some View {
         Form {
@@ -32,6 +43,24 @@ struct SettingsView: View {
                 LabeledContent("Screenshots on the Desktop") {
                     Button("Move from Desktop…") { model.moveFromDesktop() }.glassButton().disabled(!settings.isOn)
                 }
+            }
+            if settings.isOn {
+                Section {
+                    LabeledContent {
+                        Text(library.shots.size)
+                    } label: {
+                        Text("Space used")
+                        Text(library.shots.summary)
+                    }
+                    Picker(selection: cleanUp(\.months)) {
+                        Text("Never").tag(Int?.none)
+                        ForEach(CleanUp.ages, id: \.self) { Text("After \(CleanUp.age($0))").tag(Int?.some($0)) }
+                    } label: {
+                        Text("Move old ones to the Trash")
+                        Text("Glimt then does it by itself. They stay in the Trash until you empty it.")
+                    }
+                    Toggle("Only recordings", isOn: cleanUp(\.onlyRecordings)).disabled(model.cleanUp.months == nil)
+                }.disabled(library.folderIsMissing || library.folderIsBlocked)
             }
             if updates.isAvailable {
                 Section {

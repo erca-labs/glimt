@@ -11,7 +11,7 @@ public final class Library: ObservableObject {
     /// A screenshot or recording that macOS just saved.
     public var onCapture: (Shot) -> Void = { _ in }
 
-    private var folder: URL?
+    private(set) var folder: URL?
     private var onlyCaptures = false
     private var source: DispatchSourceFileSystemObject?
     private var known: (inodes: Set<UInt64>, names: Set<String>)?

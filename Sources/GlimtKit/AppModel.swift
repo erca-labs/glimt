@@ -41,7 +41,27 @@ public final class AppModel: ObservableObject {
     var chosen: String? { choice.id }
     var chosenBy: Choice.Chooser { choice.by }
     private(set) var copied: String? { get { choice.copied } set { if choice.copied != newValue { choice.copied = newValue } } }
-    @Published private(set) var trashed: [(from: URL, to: URL)] = []
+    typealias Trashed = (from: URL, to: URL)
+    /// What ⌘Z puts back, the last ones first. Those that were moved together come back together.
+    @Published private(set) var trashed: [[Trashed]] = []
+    /// What the owner has just picked in the settings, while they are asked about it.
+    @Published private var proposed: CleanUp?
+    private var isCleaningUp = false
+    /// The tests have a Trash and an answer of their own.
+    var toTrash: @Sendable (URL) throws -> URL? = { url in
+        var place: NSURL?
+        try FileManager.default.trashItem(at: url, resultingItemURL: &place)
+        return place as URL?
+    }
+    var ask: (_ title: String, _ detail: String, _ button: String) -> Bool = { title, detail, button in
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = detail
+        alert.addButton(withTitle: button)
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        return alert.runModal() == .alertFirstButtonReturn
+    }
     @Published var showsUndo = false
     /// Counts openings, so the grid can start from the top.
     @Published private(set) var openings = 0
@@ -74,6 +94,7 @@ public final class AppModel: ObservableObject {
                 self.shapes.update(with: shots)
                 self.refilter()
                 self.warm()
+                self.moveOldToTrash()
             } }
         }.store(in: &watching)
         index.$revision.dropFirst().debounce(for: .milliseconds(200), scheduler: DispatchQueue.main)
@@ -124,6 +145,7 @@ public final class AppModel: ObservableObject {
     func windowClosed() {
         isOpen = false
         index.isPaused = false
+        moveOldToTrash()
     }
 
     func windowOpened() {
@@ -174,9 +196,7 @@ public final class AppModel: ObservableObject {
     func trash(_ shot: Shot) {
         let next = wall.neighbour(of: shot.id)
         do {
-            var place: NSURL?
-            try FileManager.default.trashItem(at: shot.url, resultingItemURL: &place)
-            if let place { trashed.append((shot.url, place as URL)); showsUndo = true }
+            if let place = try toTrash(shot.url) { trashed.append([(shot.url, place)]); showsUndo = true }
             if chosenBy == .keys { choice.id = next?.id }
             library.reload()
         } catch { show(error) }
@@ -184,13 +204,69 @@ public final class AppModel: ObservableObject {
 
     func undoTrash() {
         guard let last = trashed.popLast() else { return }
-        do {
-            let home = FileManager.default.freeURL(for: last.from.lastPathComponent, in: last.from.deletingLastPathComponent())
+        var problem: Error?
+        for one in last {
+            let home = FileManager.default.freeURL(for: one.from.lastPathComponent, in: one.from.deletingLastPathComponent())
             library.expect(home)
-            try FileManager.default.moveItem(at: last.to, to: home)
-        } catch { show(error) }
+            do { try FileManager.default.moveItem(at: one.to, to: home) } catch { problem = problem ?? error }
+        }
+        if let problem { show(problem) }
         showsUndo = false // ⌘Z still takes back the ones before it.
         library.reload()
+    }
+
+    // MARK: Old ones
+
+    /// What is chosen for this folder.
+    var cleanUp: CleanUp {
+        if let proposed { return proposed }
+        return settings.cleanUp.folder == library.folder?.standardizedFileURL.path ? settings.cleanUp : CleanUp()
+    }
+
+    /// Nothing is moved, and nothing is changed, before the owner has seen how many it is about.
+    func choose(_ new: CleanUp) {
+        guard let folder = library.folder, proposed == nil else { return }
+        proposed = new // So that the settings show it, and go back if the answer is no.
+        DispatchQueue.main.async { MainActor.assumeIsolated {
+            defer { self.proposed = nil }
+            var new = new
+            new.folder = folder.standardizedFileURL.path
+            new.since = Date()
+            let old = new.due(self.library.shots)
+            if let months = new.months, !old.isEmpty {
+                let title = "Move \(old.summary) to the Trash?"
+                let what = old.count == 1 ? "It is more than \(CleanUp.age(months)) old and takes" : "They are more than \(CleanUp.age(months)) old and take"
+                let detail = "\(what) \(old.size). That space is free once you empty the Trash. From now on, Glimt moves \(new.onlyRecordings ? "recordings" : "screenshots and recordings") there by itself when they get that old."
+                guard self.ask(title, detail, "Move to Trash") else { return }
+            }
+            self.settings.cleanUp = new
+            self.moveToTrash(old) { moved in
+                if !moved.isEmpty { self.trashed.append(moved) }
+                let left = old.filter { FileManager.default.fileExists(atPath: $0.url.path) }.count
+                if left > 0 { self.show(problem: "\(left) couldn’t be moved to the Trash", "They are still in the folder.") }
+            }
+        } }
+    }
+
+    /// Those that have become too old since last time. Never while the owner is looking at them, and not a part of what ⌘Z puts
+    /// back: the owner didn't just do this.
+    private func moveOldToTrash() {
+        guard !isOpen, !isCleaningUp, proposed == nil else { return }
+        moveToTrash(cleanUp.due(library.shots)) { _ in }
+    }
+
+    private func moveToTrash(_ shots: [Shot], done: @escaping ([Trashed]) -> Void) {
+        guard !shots.isEmpty else { return }
+        isCleaningUp = true
+        let toTrash = toTrash
+        DispatchQueue.global(qos: .userInitiated).async {
+            let moved = shots.compactMap { shot in (try? toTrash(shot.url)).map { (from: shot.url, to: $0) } }
+            DispatchQueue.main.async { MainActor.assumeIsolated {
+                self.isCleaningUp = false
+                done(moved)
+                if !moved.isEmpty { self.library.reload() }
+            } }
+        }
     }
 
     func dragEnded(accepted: Bool) { if accepted { closeWindow() } }
@@ -237,10 +313,7 @@ public final class AppModel: ObservableObject {
             alert.runModal()
             return
         }
-        let recordings = shots.filter(\.isRecording).count
-        func count(_ number: Int, _ one: String) -> String? { number == 0 ? nil : "\(number) \(one)\(number == 1 ? "" : "s")" }
-        let what = [count(shots.count - recordings, "screenshot"), count(recordings, "recording")].compactMap { $0 }.joined(separator: " and ")
-        alert.messageText = "Move \(what) from the Desktop?"
+        alert.messageText = "Move \(shots.summary) from the Desktop?"
         alert.informativeText = "They will be in \(target.deletingLastPathComponent().lastPathComponent) › \(target.lastPathComponent), and in Glimt."
         alert.addButton(withTitle: shots.count == 1 ? "Move" : "Move All \(shots.count)")
         alert.addButton(withTitle: "Cancel")

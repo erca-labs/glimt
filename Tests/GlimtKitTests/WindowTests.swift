@@ -73,12 +73,18 @@ final class WindowTests: XCTestCase {
             window.orderFrontRegardless()
             try await check("opened again")
             let before = window.frame.height
-            if name == "welcome" {
+            if name == "settings" {
+                try box.settings.turnOn()
+                try await check("turned on")
+                XCTAssertGreaterThan(window.frame.height, before + 50, "How much space they take is shown")
+                box.settings.turnOff()
+                try await check("turned off")
+            } else {
                 try box.settings.turnOn()
                 try await check("next step")
                 XCTAssertLessThan(window.frame.height, before - 50, "The next step is lower")
             }
-            XCTAssertLessThan(resizes.count, 5, name)
+            XCTAssertLessThan(resizes.count, 7, name)
             window.close()
         }
     }
@@ -117,6 +123,16 @@ final class WindowTests: XCTestCase {
         try await picture(SettingsView(model: model, hotKey: HotKey(defaults: box.own)), "settings-update")
         for at in 0..<9 { try box.capture("\(at).png", drawing: at, size: CGSize(width: 1200, height: 750), age: Double(at) * 4000) }
         await until("shots") { model.wall.items.count == 9 }
+        for at in 0..<3 {
+            let recording = box.folder.appendingPathComponent("Screen Recording \(at).mov")
+            try Data(count: 48_000_000).write(to: recording)
+        }
+        await until("recordings") { model.wall.items.count == 12 }
+        box.settings.cleanUp = CleanUp(months: 6, folder: box.folder.standardizedFileURL.path)
+        try await picture(SettingsView(model: model, hotKey: HotKey(defaults: box.own)), "settings-old")
+        try await picture(SettingsView(model: model, hotKey: HotKey(defaults: box.own)), "settings-old-dark", dark: true)
+        for at in 0..<3 { try FileManager.default.removeItem(at: box.folder.appendingPathComponent("Screen Recording \(at).mov")) }
+        await until("no recordings") { model.wall.items.count == 9 }
         try await panel("update")
         try await panel("update-dark", dark: true)
         try FileManager.default.removeItem(at: box.folder)
