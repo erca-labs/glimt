@@ -45,6 +45,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Diagnose the windows (temporary)
+        timeout-minutes: 8
+        run: |
+          swift build --build-tests
+          sw_vers; system_profiler SPDisplaysDataType | head -30
+          for test in testWindowsSettleOnASize testPicturesOfEveryState; do
+            mkdir -p pics-$test
+            GLIMT_PICTURES="$PWD/pics-$test" xcrun xctest -XCTest GlimtKitTests.WindowTests/$test .build/debug/GlimtPackageTests.xctest > $test.log 2>&1 &
+            pid=$!
+            sleep 40
+            if kill -0 $pid 2>/dev/null; then echo "== $test HANGS"; ps -o pid,%cpu,time -p $pid; sample $pid 3 -file $test.sample > /dev/null; sed -n '/Call graph/,/Binary Images/p' $test.sample | head -170 | cut -c1-210; kill -9 $pid; else echo "== $test ended"; fi
+            cat $test.log; ls -l pics-$test
+          done
+          exit 1
       - run: swift test --parallel --skip testManyScreenshots
       - name: Speed, with nothing else running
         run: swift test --skip-build --filter testManyScreenshots
