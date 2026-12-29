@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glimt landing page</title>
+<meta name="claude:search" content="Landing page for Glimt, a free and open source Mac menu bar app that keeps screenshots. Calm and white, with pale misty hills behind the headline and a Mac desktop by a lake where a switch turns a clutter of screenshots into a tidy menu bar window. Click a sample screenshot to copy it, search the words in them, or watch one being taken and pasted. Then moving the screenshots you already have, using it alongside CleanShot X or Shottr, how it works, and common questions.">
+<meta name="description" content="Glimt keeps every screenshot in your Mac's menu bar, ready to paste and easy to find. Free, open source, and nothing leaves your Mac.">
+<!-- There is nothing to download yet, so search engines are asked to leave the page out. -->
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script type="module" src="window.js"></script>
+<script type="module" src="play.js"></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="wifi" viewBox="0 0 18 14"><path d="M1.6 5a10.6 10.6 0 0 1 14.8 0M4.2 7.9a6.9 6.9 0 0 1 9.6 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M9 13 6.5 10.3a3.6 3.6 0 0 1 5 0Z"/></symbol>
+  <symbol id="battery" viewBox="0 0 27 13"><rect x=".6" y=".6" width="22.8" height="11.8" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/><rect x="2.3" y="2.3" width="15" height="8.4" rx="2"/><path d="M24.8 4.4a2.3 2.3 0 0 1 0 4.2Z" fill-opacity=".5"/></symbol>
+  <symbol id="find" viewBox="0 0 16 16"><path d="M10.6 10.6 14.2 14.2M12 6.8a5.2 5.2 0 1 1-10.4 0a5.2 5.2 0 0 1 10.4 0Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="hero">
+<svg class="hills" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 700L0 110 0 110 20 119 40 129 60 139 80 147 100 154 120 161 140 168 160 178 180 190 200 204 220 219 240 234 260 246 280 254 300 260 320 264 340 267 360 271 380 277 400 284 420 292 440 298 460 302 480 304 500 304 520 304 540 306 560 310 580 316 600 324 620 333 640 340 660 345 680 346 700 345 720 343 740 341 760 341 780 341 800 341 820 340 840 336 860 330 880 320 900 310 920 300 940 292 960 287 980 285 1000 285 1020 285 1040 284 1060 282 1080 277 1100 273 1120 269 1140 267 1160 266 1180 268 1200 269 1220 269 1240 265 1260 259 1280 250 1300 240 1320 231 1340 224 1360 219 1380 216 1400 213 1420 210 1440 205 1460 198 1480 190 1500 183 1520 177 1540 173 1560 172 1580 171 1600 170 1600 170 1600 700Z"/><path d="M0 700L0 216 0 216 20 222 40 228 60 236 80 245 100 256 120 267 140 278 160 286 180 292 200 296 220 298 240 301 260 305 280 310 300 318 320 326 340 334 360 340 380 345 400 350 420 354 440 360 460 368 480 378 500 390 520 401 540 411 560 419 580 423 600 426 620 428 640 430 660 432 680 436 700 439 720 442 740 442 760 441 780 437 800 432 820 427 840 423 860 421 880 421 900 422 920 423 940 422 960 419 980 414 1000 409 1020 403 1040 398 1060 394 1080 392 1100 388 1120 384 1140 377 1160 368 1180 357 1200 345 1220 335 1240 327 1260 321 1280 317 1300 313 1320 310 1340 305 1360 299 1380 292 1400 286 1420 281 1440 278 1460 276 1480 275 1500 274 1520 270 1540 264 1560 255 1580 244 1600 233 1600 233 1600 700Z"/><path d="M0 700L0 318 10.8 318 42.9 334 42.9 334 46.2 323 45.4 323 47.8 312 50.2 323 49.4 323 52.7 338 51.7 338 54.7 327 54.0 327 56.1 317 58.2 327 57.5 327 60.5 341 62.5 342 64.3 333 63.9 333 65.2 324 66.5 333 66.1 333 68.0 344 68.7 344 70.8 337 70.3 337 71.8 329 73.2 337 72.7 337 74.8 346 73.8 346 77.3 338 76.5 338 78.9 329 81.4 338 80.6 338 84.0 350 83.5 349 86.4 337 85.7 337 87.7 325 89.8 337 89.1 337 92.0 352 93.9 353 96.4 344 95.8 344 97.6 335 99.4 344 98.8 344 101.3 355 117.4 361 117.4 361 119.2 358 118.8 358 120.0 354 121.3 358 120.9 358 122.6 363 123.2 363 126.0 356 125.4 356 127.3 348 129.3 356 128.7 356 131.5 367 131.2 366 133.3 360 132.8 360 134.3 353 135.8 360 135.3 360 137.4 369 136.8 369 139.0 362 138.5 362 140.1 356 141.7 362 141.2 362 143.4 372 144.6 372 147.4 360 146.8 360 148.8 348 150.8 360 150.1 360 152.9 376 165.6 382 165.6 382 168.6 377 167.9 377 170.0 372 172.1 377 171.4 377 174.3 387 194.0 397 220.1 408 220.1 408 223.8 398 222.9 398 225.5 387 228.0 398 227.2 398 230.8 412 249.3 417 249.3 417 252.6 410 251.9 410 254.2 403 256.5 410 255.7 410 259.0 419 261.6 419 265.0 413 264.2 413 266.6 408 269.0 413 268.2 413 271.5 420 270.5 420 272.5 414 272.0 414 273.4 407 274.8 414 274.3 414 276.3 421 277.9 421 279.7 418 279.3 418 280.5 414 281.7 418 281.3 418 283.0 422 282.4 422 284.9 416 284.3 416 286.0 410 287.7 416 287.2 416 289.6 422 288.5 422 291.1 417 290.5 417 292.3 412 294.1 417 293.5 417 296.1 423 307.2 423 307.2 423 309.2 420 308.7 420 310.1 417 311.5 420 311.0 420 313.1 424 313.3 424 317.1 420 316.2 420 318.8 416 321.5 420 320.6 420 324.3 425 325.0 425 327.6 412 327.0 412 328.7 398 330.5 412 329.9 412 332.5 426 332.8 426 335.3 423 334.7 423 336.5 419 338.3 423 337.7 423 340.2 427 340.3 427 343.8 416 343.0 416 345.5 405 348.0 416 347.1 416 350.6 429 365.8 433 365.8 433 367.9 428 367.4 428 368.9 423 370.4 428 369.9 428 372.0 435 382.8 437 382.8 437 385.7 424 385.0 424 387.0 411 389.0 424 388.4 424 391.2 440 391.2 440 394.3 429 393.5 429 395.7 418 397.8 429 397.1 429 400.1 442 401.7 442 403.6 437 403.1 437 404.5 433 405.8 437 405.3 437 407.2 444 408.6 444 412.1 438 411.3 438 413.8 432 416.4 438 415.5 438 419.1 446 420.5 447 423.5 435 422.8 435 424.9 424 427.0 435 426.3 435 429.3 449 429.9 449 433.0 443 432.2 443 434.4 438 436.6 443 435.9 443 439.0 450 441.4 450 443.2 437 442.8 437 444.1 424 445.4 437 445.0 437 446.8 451 448.4 451 450.1 439 449.7 439 451.0 427 452.3 439 451.8 439 453.6 452 452.9 452 456.0 448 455.2 448 457.4 445 459.6 448 458.8 448 461.9 453 460.9 453 463.7 442 463.0 442 465.1 432 467.1 442 466.4 442 469.3 454 479.6 455 479.6 455 481.3 443 480.9 443 482.1 431 483.3 443 482.9 443 484.7 455 483.9 455 487.2 443 486.5 443 488.8 431 491.1 443 490.3 443 493.6 457 494.4 457 496.5 447 496.0 447 497.5 437 499.0 447 498.5 447 500.6 458 500.4 458 503.6 450 502.9 450 505.2 443 507.5 450 506.7 450 510.0 459 519.5 461 519.5 461 522.2 450 521.6 450 523.5 438 525.4 450 524.7 450 527.4 463 545.7 469 545.7 469 548.5 466 547.8 466 549.8 463 551.7 466 551.1 466 553.8 473 555.6 473 557.5 465 557.0 465 558.4 457 559.7 465 559.2 465 561.1 476 561.1 475 563.4 470 562.8 470 564.5 465 566.1 470 565.6 470 567.9 478 568.2 479 570.1 474 569.7 474 571.0 470 572.3 474 571.9 474 573.8 481 574.4 481 577.2 474 576.5 474 578.5 467 580.4 474 579.7 474 582.5 485 584.3 486 586.2 473 585.7 473 587.0 461 588.3 473 587.9 473 589.7 488 589.2 488 592.6 481 591.8 481 594.2 474 596.6 481 595.8 481 599.2 492 631.9 503 643.8 505 643.8 505 646.2 497 645.6 497 647.3 489 649.0 497 648.5 497 650.8 507 652.6 507 654.3 501 653.9 501 655.1 495 656.3 501 655.9 501 657.7 508 658.0 508 661.2 500 660.4 500 662.7 492 664.9 500 664.1 500 667.3 509 665.8 509 669.2 502 668.4 502 670.8 496 673.3 502 672.5 502 675.9 510 677.7 510 680.7 500 680.0 500 682.1 490 684.2 500 683.5 500 686.5 511 687.4 511 691.0 503 690.1 503 692.7 496 695.2 503 694.3 503 697.9 512 700.6 512 704.0 501 703.2 501 705.7 490 708.1 501 707.3 501 710.8 513 711.9 513 713.8 502 713.4 502 714.8 491 716.2 502 715.7 502 717.7 514 717.6 514 719.6 510 719.1 510 720.5 506 721.9 510 721.4 510 723.4 514 722.7 514 724.7 502 724.2 502 725.7 490 727.1 502 726.7 502 728.7 515 728.6 515 731.0 506 730.5 506 732.2 497 733.9 506 733.3 506 735.7 516 734.6 516 738.3 511 737.4 511 740.0 507 742.5 511 741.7 511 745.3 518 746.6 518 748.9 515 748.4 515 750.0 511 751.6 515 751.1 515 753.4 519 752.1 519 755.5 508 754.7 508 757.1 497 759.5 508 758.7 508 762.1 521 764.1 521 766.2 512 765.7 512 767.1 504 768.5 512 768.1 512 770.1 522 770.4 522 774.0 511 773.1 511 775.7 501 778.2 511 777.4 511 781.0 524 809.0 526 809.0 526 812.2 517 811.4 517 813.7 508 816.0 517 815.2 517 818.4 526 820.5 526 824.1 519 823.2 519 825.8 512 828.3 519 827.4 519 831.0 525 832.1 525 835.2 519 834.5 519 836.7 513 838.9 519 838.2 519 841.3 523 840.5 524 843.5 510 842.8 510 844.9 497 847.0 510 846.3 510 849.3 522 851.5 522 854.0 510 853.4 510 855.2 499 857.0 510 856.4 510 858.9 520 858.5 520 860.2 516 859.8 516 861.0 511 862.2 516 861.8 516 863.5 519 863.9 519 866.8 513 866.1 513 868.2 506 870.3 513 869.6 513 872.6 517 875.0 517 877.0 513 876.5 513 877.9 509 879.4 513 878.9 513 880.9 516 882.6 515 886.2 506 885.3 506 887.9 497 890.4 506 889.6 506 893.1 513 907.4 511 939.5 509 939.5 509 942.8 505 942.0 505 944.3 500 946.7 505 945.9 505 949.2 509 948.4 509 952.0 505 951.2 505 953.7 500 956.3 505 955.4 505 959.1 510 961.2 510 964.0 497 963.3 497 965.3 484 967.3 497 966.6 497 969.4 510 968.9 510 970.9 506 970.4 506 971.9 502 973.3 506 972.8 506 974.8 511 973.7 511 975.7 507 975.2 507 976.6 503 978.0 507 977.5 507 979.5 511 981.2 511 984.7 501 983.8 501 986.3 491 988.8 501 988.0 501 991.5 511 993.2 511 996.9 499 996.0 499 998.6 487 1001.1 499 1000.3 499 1003.9 511 1005.6 511 1008.8 501 1008.0 501 1010.2 491 1012.4 501 1011.7 501 1014.8 511 1015.5 511 1017.5 499 1017.0 499 1018.5 487 1019.9 499 1019.4 499 1021.4 510 1034.0 508 1034.0 508 1036.3 502 1035.7 502 1037.3 495 1038.9 502 1038.4 502 1040.6 507 1041.5 507 1043.9 501 1043.3 501 1045.0 494 1046.7 501 1046.1 501 1048.5 506 1079.3 498 1112.3 491 1124.4 488 1124.4 488 1127.8 483 1127.0 483 1129.4 478 1131.7 483 1130.9 483 1134.3 486 1135.1 486 1138.3 482 1137.5 482 1139.7 477 1142.0 482 1141.2 482 1144.4 485 1146.4 484 1149.5 472 1148.8 472 1151.0 459 1153.2 472 1152.5 472 1155.6 483 1158.1 482 1161.5 471 1160.7 471 1163.1 459 1165.6 471 1164.8 471 1168.2 481 1193.2 474 1193.2 474 1195.6 465 1195.0 465 1196.6 455 1198.3 465 1197.7 465 1200.1 472 1201.8 471 1203.5 462 1203.1 462 1204.4 453 1205.6 462 1205.2 462 1207.0 469 1206.6 470 1209.7 464 1208.9 464 1211.1 458 1213.2 464 1212.5 464 1215.6 466 1217.8 465 1220.2 453 1219.6 453 1221.3 442 1223.0 453 1222.4 453 1224.8 462 1226.6 461 1230.1 451 1229.2 451 1231.7 442 1234.2 451 1233.4 451 1236.9 455 1238.4 454 1241.2 441 1240.5 441 1242.5 428 1244.4 441 1243.8 441 1246.6 450 1272.9 434 1272.9 434 1275.7 425 1275.1 425 1277.1 416 1279.0 425 1278.4 425 1281.2 429 1290.4 424 1290.4 424 1294.0 414 1293.1 414 1295.7 404 1298.2 414 1297.3 414 1300.9 418 1299.4 419 1302.8 411 1302.0 411 1304.4 403 1306.8 411 1306.0 411 1309.4 414 1307.4 415 1310.3 406 1309.6 406 1311.7 397 1313.8 406 1313.1 406 1316.1 411 1314.4 411 1316.2 404 1315.8 404 1317.0 396 1318.3 404 1317.9 404 1319.7 409 1319.0 409 1322.5 399 1321.7 399 1324.2 388 1326.6 399 1325.8 399 1329.3 405 1331.5 404 1334.0 395 1333.4 395 1335.1 386 1336.9 395 1336.3 395 1338.8 401 1337.5 402 1341.2 391 1340.3 391 1342.9 380 1345.5 391 1344.6 391 1348.3 398 1350.8 397 1353.9 386 1353.2 386 1355.4 375 1357.6 386 1356.9 386 1360.0 394 1361.4 393 1363.4 390 1362.9 390 1364.4 387 1365.8 390 1365.4 390 1367.4 391 1368.9 390 1371.1 380 1370.6 380 1372.2 369 1373.8 380 1373.3 380 1375.5 388 1375.6 388 1379.0 382 1378.2 382 1380.6 376 1383.0 382 1382.2 382 1385.6 385 1386.7 384 1389.5 381 1388.8 381 1390.8 377 1392.7 381 1392.0 381 1394.8 381 1394.2 381 1397.8 377 1397.0 377 1399.5 373 1402.0 377 1401.2 377 1404.7 377 1440.3 360 1450.6 355 1482.9 340 1482.9 340 1486.4 332 1485.6 332 1488.1 324 1490.6 332 1489.7 332 1493.2 336 1491.8 336 1494.4 323 1493.8 323 1495.6 309 1497.5 323 1496.9 323 1499.5 333 1498.6 334 1502.0 330 1501.2 330 1503.6 325 1506.0 330 1505.2 330 1508.7 330 1511.5 329 1514.4 320 1513.7 320 1515.7 310 1517.8 320 1517.1 320 1519.9 327 1552.1 318 1578.8 311 1606.7 300 1600 303 1600 700Z"/></svg>
+<header class="wrap">
+  <div class="top">
+    <span class="wordmark" translate="no"><svg class="blinks" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3H18.5A2.5 2.5 0 0 1 21 5.5V9.9Q12 3 3 9.9V5.5A2.5 2.5 0 0 1 5.5 3Z"/><path d="M3 14.1Q12 21 21 14.1V18.5A2.5 2.5 0 0 1 18.5 21H5.5A2.5 2.5 0 0 1 3 18.5Z"/><path class="pupil" fill-rule="evenodd" d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7ZM13.2 9.6a1.2 1.2 0 1 1 0 2.4a1.2 1.2 0 0 1 0-2.4Z"/></svg>Glimt</span>
+    <nav><a href="#how">How it works</a><a href="https://github.com/ercadev/glimt">Source code</a></nav>
+  </div>
+  <div class="intro">
+    <h1>Where did that screenshot go?</h1>
+    <p>It’s in your menu bar, with all the others. Glimt keeps every screenshot you take, ready to paste and easy to find.</p>
+    <a class="button" href="https://github.com/ercadev/glimt/releases/latest/download/Glimt.dmg">Download for Mac</a>
+    <small>Free and open source. Nothing leaves your Mac.</small>
+  </div>
+</header>
+
+<div class="switch" role="group" aria-label="The same desktop">
+  <button type="button" data-with="" aria-pressed="false">Without Glimt</button><button type="button" data-with="yes" aria-pressed="true">With Glimt</button>
+</div>
+<div class="desk with">
+  <div class="files" aria-hidden="true"></div>
+  <div class="menubar" aria-hidden="true"><span class="eye"><svg class="blinks" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3H18.5A2.5 2.5 0 0 1 21 5.5V9.9Q12 3 3 9.9V5.5A2.5 2.5 0 0 1 5.5 3Z"/><path d="M3 14.1Q12 21 21 14.1V18.5A2.5 2.5 0 0 1 18.5 21H5.5A2.5 2.5 0 0 1 3 18.5Z"/><path class="pupil" fill-rule="evenodd" d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7ZM13.2 9.6a1.2 1.2 0 1 1 0 2.4a1.2 1.2 0 0 1 0-2.4Z"/></svg></span><svg class="battery"><use href="#battery"/></svg><svg class="wifi"><use href="#wifi"/></svg><time>Mon 28 Dec 14:06</time></div>
+  <section class="window" aria-label="Glimt’s window, with sample screenshots">
+    <div class="list"></div>
+    <label class="search"><svg aria-hidden="true"><use href="#find"/></svg><input type="search" id="search" placeholder="Search text in screenshots" autocomplete="off" spellcheck="false"></label>
+  </section>
+  <p class="said" role="status"></p>
+</div>
+
+</div>
+
+<main class="wrap">
+  <section class="part">
+    <div>
+      <h2>Take it, paste it</h2>
+      <p>Take a screenshot as usual. Glimt copies it by itself, so it’s ready to paste at once.</p>
+      <button class="keys" type="button" aria-label="Take and paste another one">
+        <span class="take">Take it<span><kbd>⇧</kbd><kbd>⌘</kbd><kbd>4</kbd></span></span>
+        <span class="paste">Paste it<span><kbd>⌘</kbd><kbd>V</kbd></span></span>
+      </button>
+    </div>
+    <div class="plate scene">
+      <div class="menubar" aria-hidden="true"><span class="eye"><svg viewBox="0 0 24 24"><path d="M5.5 3H18.5A2.5 2.5 0 0 1 21 5.5V9.9Q12 3 3 9.9V5.5A2.5 2.5 0 0 1 5.5 3Z"/><path d="M3 14.1Q12 21 21 14.1V18.5A2.5 2.5 0 0 1 18.5 21H5.5A2.5 2.5 0 0 1 3 18.5Z"/><path class="pupil" fill-rule="evenodd" d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7ZM13.2 9.6a1.2 1.2 0 1 1 0 2.4a1.2 1.2 0 0 1 0-2.4Z"/><path class="check" d="M8.2 12.2 11 14.9 16 9.5"/></svg></span><svg class="battery"><use href="#battery"/></svg><svg class="wifi"><use href="#wifi"/></svg></div>
+      <div class="page away" aria-hidden="true"></div>
+      <div class="draft"><p><span>To:</span> Maja</p><p class="words">Shall I bake these for Friday?</p><div class="pasted"></div></div>
+      <div class="box" hidden></div>
+      <svg class="cross" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M12 1V23M1 12H23"/></svg>
+    </div>
+  </section>
+
+  <section class="part">
+    <div>
+      <h2>Find it by a word</h2>
+      <p>Glimt reads the words in every screenshot. Type one you remember, and there it is.</p>
+      <div class="tries" role="group" aria-label="Words to try"></div>
+    </div>
+    <div class="plate finding">
+      <div class="result">
+        <label class="search"><svg aria-hidden="true"><use href="#find"/></svg><input type="search" id="word" value="password" placeholder="Type a word" aria-label="Search the sample screenshots" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <div class="hit" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <div>
+      <h2>And the ones you already have?</h2>
+      <p>Bring them along. Choose <b>Move from Desktop…</b> in Glimt, and it finds the screenshots and recordings that lie there. Your other files stay where they are.</p>
+      <p>The old ones get their place by date, and you can search the words in them too.</p>
+      <p>Some in other folders? Drag them into Pictures › Screenshots.</p>
+      <button class="back away" type="button">Put them back</button>
+    </div>
+    <div class="plate moving">
+      <div class="menubar" aria-hidden="true"><span class="eye"><svg viewBox="0 0 24 24"><path d="M5.5 3H18.5A2.5 2.5 0 0 1 21 5.5V9.9Q12 3 3 9.9V5.5A2.5 2.5 0 0 1 5.5 3Z"/><path d="M3 14.1Q12 21 21 14.1V18.5A2.5 2.5 0 0 1 18.5 21H5.5A2.5 2.5 0 0 1 3 18.5Z"/><path class="pupil" fill-rule="evenodd" d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7ZM13.2 9.6a1.2 1.2 0 1 1 0 2.4a1.2 1.2 0 0 1 0-2.4Z"/><path class="check" d="M8.2 12.2 11 14.9 16 9.5"/></svg></span><svg class="battery"><use href="#battery"/></svg><svg class="wifi"><use href="#wifi"/></svg></div>
+      <div class="lying" aria-hidden="true"></div>
+      <div class="ask">
+        <p><b>Move 6 screenshots from the Desktop?</b></p>
+        <p>They will be in Pictures › Screenshots, and in Glimt.</p>
+        <button class="all" type="button">Move All 6</button>
+      </div>
+      <div class="moved" aria-hidden="true"></div>
+      <p class="said" role="status"></p>
+    </div>
+  </section>
+
+  <section class="part">
+    <div>
+      <h2>Already use CleanShot X or Shottr?</h2>
+      <p>Keep it. They are great at taking screenshots, with arrows, long pages and links to share. Glimt has none of that.</p>
+      <p>Glimt is for afterwards. Have the other app save in <b>Pictures › Screenshots</b>, and Glimt keeps those pictures too, and finds them by their words.</p>
+    </div>
+    <div class="plate joining" aria-hidden="true">
+      <svg class="ways" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M18 22C34 22 30 50 44 50M18 50H84M18 78C34 78 30 50 44 50"/></svg>
+      <div class="from"><span>macOS</span><span>CleanShot X</span><span>Shottr</span></div>
+      <span class="stop"><svg class="folder" viewBox="0 0 64 50"><path d="M4 10a6 6 0 0 1 6-6h13l7 7h24a6 6 0 0 1 6 6v23a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6Z"/><path d="M4 20h56v20a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6Z"/></svg>Screenshots</span>
+      <span class="stop"><svg class="lens" viewBox="0 0 24 24"><path d="M5.5 3H18.5A2.5 2.5 0 0 1 21 5.5V9.9Q12 3 3 9.9V5.5A2.5 2.5 0 0 1 5.5 3Z"/><path d="M3 14.1Q12 21 21 14.1V18.5A2.5 2.5 0 0 1 18.5 21H5.5A2.5 2.5 0 0 1 3 18.5Z"/><path class="pupil" fill-rule="evenodd" d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7ZM13.2 9.6a1.2 1.2 0 1 1 0 2.4a1.2 1.2 0 0 1 0-2.4Z"/><path class="check" d="M8.2 12.2 11 14.9 16 9.5"/></svg>Glimt</span>
+      <img src="images/recipe.webp" width="420" height="480" alt=""><img src="images/poster.webp" width="390" height="520" alt=""><img src="images/weather.webp" width="380" height="380" alt="">
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+    <article>
+      <div class="plate route" aria-hidden="true">
+        <span class="stop"><span class="caps"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>4</kbd></span>macOS</span>
+        <span class="stop"><svg class="folder" viewBox="0 0 64 50"><path d="M4 10a6 6 0 0 1 6-6h13l7 7h24a6 6 0 0 1 6 6v23a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6Z"/><path d="M4 20h56v20a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6Z"/></svg>Screenshots</span>
+        <span class="stop"><svg class="lens" viewBox="0 0 24 24"><path d="M5.5 3H18.5A2.5 2.5 0 0 1 21 5.5V9.9Q12 3 3 9.9V5.5A2.5 2.5 0 0 1 5.5 3Z"/><path d="M3 14.1Q12 21 21 14.1V18.5A2.5 2.5 0 0 1 18.5 21H5.5A2.5 2.5 0 0 1 3 18.5Z"/><path class="pupil" fill-rule="evenodd" d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7ZM13.2 9.6a1.2 1.2 0 1 1 0 2.4a1.2 1.2 0 0 1 0-2.4Z"/><path class="check" d="M8.2 12.2 11 14.9 16 9.5"/></svg>Glimt</span>
+        <img class="file-on-its-way" src="images/recipe.webp" width="420" height="480" alt="">
+      </div>
+      <h3>How does Glimt get the screenshots?</h3>
+      <ol>
+        <li><b>macOS takes them.</b> You press ⇧⌘4 as usual. Glimt never captures your screen itself, so it doesn’t ask for permission to.</li>
+        <li><b>They go to one folder.</b> Glimt has macOS save them in Pictures › Screenshots. It also hides the small picture in the corner, because macOS waits to save until that has gone.</li>
+        <li><b>Glimt sees the new file.</b> It shows up in the menu bar at once, copied and ready to paste.</li>
+      </ol>
+      <details class="tech">
+        <summary>Technical details</summary>
+        <ul>
+          <li>There’s no code that captures the screen, so no Screen Recording permission is needed.</li>
+          <li>Two settings change in <code>com.apple.<wbr>screencapture</code>: <code>location</code> becomes <code>~/Pictures/<wbr>Screenshots</code>, and <code>show-thumbnail</code> is turned off. The old values are kept, and put back when you turn Glimt off.</li>
+          <li>A <code>DispatchSource</code> listens for file events on the folder, so nothing has to keep looking.</li>
+          <li>Glimt waits until the file is complete and has macOS’s own tag, <code>kMDItemIs<wbr>ScreenCapture</code>. Then the picture goes on the clipboard as a PNG.</li>
+        </ul>
+        <a class="source" href="https://github.com/ercadev/glimt/blob/main/Sources/GlimtKit/Library.swift">Read Library.swift</a>
+      </details>
+    </article>
+    <article>
+      <div class="plate reading" aria-hidden="true"><div class="sheet"><img src="images/wifi.webp" width="560" height="380" loading="lazy" alt=""></div></div>
+      <h3>How does the search work?</h3>
+      <ol>
+        <li><b>macOS reads the words.</b> Each screenshot is read once, by the text recognition that is built into your Mac.</li>
+        <li><b>The words are saved on your Mac.</b> That makes the search quick. When a screenshot goes, its words go too.</li>
+        <li><b>You type what you remember.</b> Capitals and accents don’t matter, so “cafe” finds “Café”. It finds words, not things: “dog” won’t find a photo of a dog.</li>
+      </ol>
+      <details class="tech">
+        <summary>Technical details</summary>
+        <ul>
+          <li>The text is read with Apple’s Vision framework: <code>VNRecognize<wbr>TextRequest</code>, set to accurate, in your Mac’s languages and English.</li>
+          <li>It’s stored with SQLite in <code>~/Library/<wbr>Application Support/<wbr>Glimt/<wbr>text.sqlite</code>. The key is the file’s inode, date and size, so a renamed file isn’t read again.</li>
+          <li>The search runs in memory. Every word you type has to be in the text.</li>
+        </ul>
+        <a class="source" href="https://github.com/ercadev/glimt/blob/main/Sources/GlimtKit/TextIndex.swift">Read TextIndex.swift</a>
+      </details>
+    </article>
+  </section>
+
+  <section class="own">
+    <h2>Nothing leaves your Mac</h2>
+    <p>Glimt has no code that goes online, so it can’t send your screenshots anywhere. The words in them are read on your Mac. There is no account, no cloud and no tracking.</p>
+    <p class="count"><b>0</b> screenshots sent to us so far</p>
+    <p>It’s free, and all of it is open source, so you can check for yourself.</p>
+    <a class="button" href="https://github.com/ercadev/glimt">Read the code</a>
+  </section>
+
+  <section class="know">
+    <h2>Good to know</h2>
+    <div><h3>Can I draw on one, or crop it?</h3><p>Yes. Double-click it, and a copy opens in Preview. The original stays as it was.</p></div>
+    <div><h3>What about recordings?</h3><p>They are kept too. ⇧⌘3, ⇧⌘4 and ⇧⌘5 all work as before. Recordings aren’t copied by themselves.</p></div>
+    <div><h3>How do I open it?</h3><p>Click the eye in the menu bar, or press ⇧⌘2. Glimt can open when you log in.</p></div>
+    <div><h3>Can I drag one out, or delete it?</h3><p>Yes, both. Drag it into any app, or move it to the Trash, and press ⌘Z if you change your mind. Nothing is deleted automatically.</p></div>
+    <div><h3>Does it replace what I’ve copied?</h3><p>A new screenshot does. You can turn that off in the settings, and keep the small picture in the corner if you like it.</p></div>
+    <div><h3>Can I use another folder?</h3><p>Yes. Choose it in the options for ⇧⌘5, and Glimt shows the screenshots in that folder instead.</p></div>
+    <div><h3>What if there’s a password in one?</h3><p>The words are saved in a folder that only your user account can open. They aren’t encrypted by Glimt. Move the screenshot to the Trash, and its words go too.</p></div>
+    <div><h3>How do I get a new version?</h3><p>Download it again from here. Glimt never goes online, so it can’t tell you when there is one.</p></div>
+    <div><h3>How do I get rid of it?</h3><p>Turn off “Save screenshots in Pictures › Screenshots”, and your Mac’s settings go back to how they were. Then delete the app. Your screenshots stay, as ordinary files.</p></div>
+  </section>
+
+  <section class="get">
+    <h2>Get Glimt</h2>
+    <a class="button" href="https://github.com/ercadev/glimt/releases/latest/download/Glimt.dmg">Download for Mac</a>
+    <small>Free. For macOS 14 or newer.</small>
+    <details>
+      <summary>If your Mac says it can’t verify the app</summary>
+      <p>Apple only checks apps from developers who pay for it every year, and Glimt is free. Choose Done, then open System Settings, go to Privacy &amp; Security, and click Open Anyway. You only do this once.</p>
+    </details>
+  </section>
+</main>
+
+<footer class="wrap"><button class="wink" type="button" aria-label="Blink"><svg class="blinks" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3H18.5A2.5 2.5 0 0 1 21 5.5V9.9Q12 3 3 9.9V5.5A2.5 2.5 0 0 1 5.5 3Z"/><path d="M3 14.1Q12 21 21 14.1V18.5A2.5 2.5 0 0 1 18.5 21H5.5A2.5 2.5 0 0 1 3 18.5Z"/><path class="pupil" fill-rule="evenodd" d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7ZM13.2 9.6a1.2 1.2 0 1 1 0 2.4a1.2 1.2 0 0 1 0-2.4Z"/></svg></button><p>Glimt is Swedish for a glimpse, and for the twinkle in an eye.</p><p>Made by <a href="https://erca.dev">ercadev</a></p></footer>
+</body>
+</html>

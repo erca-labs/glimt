@@ -1,0 +1,69 @@
+import SwiftUI
+import XCTest
+@testable import GlimtKit
+
+@MainActor
+final class WindowTests: XCTestCase {
+    var box: Sandbox!
+    override func setUp() async throws { box = try Sandbox() }
+    override func tearDown() async throws { box.cleanUp() }
+
+    /// 5,000 screenshots should open as fast as 50.
+    func testManyScreenshots() async throws {
+        try box.settings.turnOn()
+        let first = try box.capture("0.png", text: "One")
+        for at in 1..<5000 {
+            let copy = box.folder.appendingPathComponent("\(at).png")
+            try FileManager.default.copyItem(at: first, to: copy)
+            try FileManager.default.setAttributes([.creationDate: Date(timeIntervalSinceNow: Double(-at) * 7200)], ofItemAtPath: copy.path)
+        }
+        let start = Date()
+        let shots = try Shot.list(in: box.folder, onlyCaptures: false)
+        let listed = Date()
+        let sections = ShotSection.group(shots)
+        let grouped = Date()
+        XCTAssertEqual(sections.flatMap(\.shots).count, 5000)
+        let wall = Wall(sections) { _ in Shapes.unknown }
+        let placed = Date()
+        XCTAssertEqual(wall.items.count, 5000)
+        XCTAssertLessThan(wall.items(from: 3000, screen: 650).count, 60, "Only what is near is drawn")
+        let sizes = shots.map(Shapes.read)
+        XCTAssertEqual(sizes.last, CGSize(width: 800, height: 500))
+        print("MANY: list \(listed.timeIntervalSince(start)) s, group \(grouped.timeIntervalSince(listed)) s, place \(placed.timeIntervalSince(grouped)) s, sizes \(Date().timeIntervalSince(placed)) s")
+        XCTAssertLessThan(placed.timeIntervalSince(grouped), 0.3)
+        XCTAssertLessThan(grouped.timeIntervalSince(start), 1)
+    }
+
+    func testPicturesOfEveryState() async throws {
+        guard ProcessInfo.processInfo.environment["GLIMT_PICTURES"] != nil else { throw XCTSkip("Only for looking") }
+        let model = box.model()
+        func picture(_ view: some View, _ name: String, dark: Bool = false) async throws {
+            let window = GlassWindow(view)
+            window.isReleasedWhenClosed = false
+            window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
+            window.orderFrontRegardless()
+            try await look(at: window, name)
+            window.orderOut(nil)
+        }
+        func panel(_ name: String, dark: Bool = false) async throws {
+            let panel = PanelController(model: model).panel
+            panel.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            panel.setFrame(Glass.windowFrame(around: NSRect(x: -9000, y: -9000, width: Wall.width, height: GridView.height(for: model))), display: false)
+            panel.orderFrontRegardless()
+            try await look(at: panel, name)
+            panel.orderOut(nil)
+        }
+        try await picture(WelcomeView(model: model, shortcut: "⇧⌘2") {}, "welcome")
+        try await picture(WelcomeView(model: model, shortcut: "⇧⌘2") {}, "welcome-dark", dark: true)
+        try await panel("off", dark: true)
+        try box.settings.turnOn()
+        await until("loading") { model.library.hasLoaded }
+        try await panel("empty")
+        try await picture(SettingsView(model: model, hotKey: HotKey(defaults: box.own)), "settings")
+        try await picture(SettingsView(model: model, hotKey: HotKey(defaults: box.own)), "settings-dark", dark: true)
+        try FileManager.default.removeItem(at: box.folder)
+        await until("missing") { model.library.folderIsMissing }
+        try await panel("missing")
+    }
+}

@@ -1,0 +1,52 @@
+# Glimt
+
+Every screenshot, one click away. A Mac app that keeps every screenshot in the menu bar and copies each new one, ready to paste.
+
+- Take a screenshot as usual (⇧⌘3, ⇧⌘4 or ⇧⌘5). It is saved in Pictures › Screenshots and copied.
+- Click the eye in the menu bar, or press ⇧⌘2, to see them all and search the text inside them.
+- Click one to copy it, double-click to mark it up in Preview, or drag it into any app.
+
+[Download the latest version](https://github.com/ercadev/glimt/releases/latest/download/Glimt.dmg). It works on Apple silicon and Intel, with macOS 14 or newer.
+
+## Build
+
+Needs Xcode 26 and macOS 14 or newer.
+
+```sh
+./build.sh               # builds and installs ~/Applications/Glimt.app
+./build.sh --dmg         # builds build/Glimt.dmg to share, for both Apple silicon and Intel
+swift test --parallel    # uses folders, settings and a clipboard of its own
+```
+
+Set `GLIMT_PICTURES` to a folder when running the tests to get a picture of the window in each state.
+
+## Landing page
+
+`site/public` is the whole page, as plain files without a build step: `python3 -m http.server --directory site/public`.
+The screenshots in it are made up, and drawn from `site/pictures`. The map is © OpenStreetMap contributors, so keep that line in
+the picture. The photos are CC0, by [Snufkin](https://stocksnap.io/photo/cinnamon-roll-Z60VG68WD0),
+[Desi Mendoza](https://stocksnap.io/photo/band-singer-2BE6B9D920), [Abdulla Al Muhairi](https://www.flickr.com/photos/57866029@N00/52459692877)
+and [Creative Vix](https://stocksnap.io/photo/lake-river-CNC1TP66C1).
+
+## Release
+
+Set the version in `Resources/Info.plist`, merge that, and push a tag with the same number, like `v1.0`. GitHub then tests it,
+builds the DMG and publishes it.
+
+## Remove
+
+Turn off "Save screenshots in Pictures › Screenshots" in Glimt's settings first. That puts macOS's own settings back. Then
+quit, and delete the app and `~/Library/Application Support/Glimt`, which holds the text read from the screenshots.
+
+## Design
+
+Read [docs/brand.md](docs/brand.md) and [docs/design-guidelines.md](docs/design-guidelines.md) before changing how it looks,
+behaves or sounds.
+
+## Problems
+
+[Open an issue](https://github.com/ercadev/glimt/issues). For anything about security or privacy, see [SECURITY.md](SECURITY.md).
+
+## Licence
+
+[MIT](LICENSE). The font on the landing page, Schibsted Grotesk, has [its own](site/public/fonts/schibsted-grotesk-LICENSE.txt).

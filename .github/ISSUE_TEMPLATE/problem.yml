@@ -1,0 +1,42 @@
+name: Something doesn't work
+description: Tell what went wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Everything here is public. Look through a screenshot before you add it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: glimt
+    attributes:
+      label: Glimt version
+      description: Select Glimt.app in Finder and press ⌘I.
+      placeholder: '1.0'
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      description: Apple menu › About This Mac.
+      placeholder: '26.1'
+    validations:
+      required: true
+  - type: dropdown
+    id: mac
+    attributes:
+      label: Kind of Mac
+      options: [Apple silicon, Intel, I don't know]
+    validations:
+      required: true
+  - type: input
+    id: others
+    attributes:
+      label: Other screenshot apps you use
+      placeholder: CleanShot X, Shottr

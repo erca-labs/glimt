@@ -1,0 +1,226 @@
+<!doctype html>
+<!-- The made-up screenshots on the landing page. render.mjs takes a picture of each section.
+     They should look like something somebody captured: real windows and pages, small text, and edges that cut things off. -->
+<html lang="en">
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Archivo:wdth,wght@62..125,400..900&family=Fraunces:opsz,wght@9..144,400..800&display=block">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 400 14px/1.45 Inter; background: #888; color: #1d1d1f; }
+section { position: relative; overflow: hidden; margin: 20px; background: #fff; }
+section > .at, .at { position: absolute; }
+.row { display: flex; align-items: center; } .apart { justify-content: space-between; }
+small { font-size: 12px; color: #77777d; } b { font-weight: 600; }
+.lights { display: flex; gap: 8px; } .lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 .5px #0003; } .lights i + i { background: #febc2e; } .lights i + i + i { background: #28c840; }
+.field { border: 1px solid #d5d5da; border-radius: 6px; padding: 7px 10px; background: #fff; }
+svg { display: block; } .line { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* A booking in a browser */
+#train { width: 744px; height: 424px; font-size: 15px; }
+#train .tabs { height: 40px; background: #dfe1e6; padding: 0 14px; gap: 18px; font-size: 12.5px; }
+#train .tab { align-self: end; height: 32px; width: 206px; padding: 0 12px; border-radius: 9px 9px 0 0; background: #fff; gap: 8px; } #train .tab.off { background: none; color: #55585f; margin-left: -14px; }
+#train .tab i { width: 14px; height: 14px; border-radius: 4px; background: #00735c; }
+#train nav { height: 56px; padding: 0 30px; border-bottom: 1px solid #e6e6e8; gap: 26px; font-size: 14px; } #train nav b { font-size: 18px; font-weight: 750; color: #00735c; letter-spacing: -.02em; margin-right: 10px; }
+#train h1 { font-size: 25px; letter-spacing: -.02em; font-weight: 700; }
+#train .trip { left: 30px; top: 192px; width: 474px; border: 1px solid #dcdce0; border-radius: 8px; }
+#train .trip > div { padding: 15px 20px; } #train .trip strong { font-size: 27px; font-weight: 650; letter-spacing: -.02em; line-height: 1.2; }
+#train .details { border-top: 1px solid #e6e6e8; background: #f7f8f8; gap: 34px; font-size: 14px; } #train .details small, #train .price small { display: block; }
+#train .price { left: 528px; top: 192px; width: 280px; border: 1px solid #dcdce0; border-radius: 8px; padding: 16px 20px; font-size: 14px; } #train .price p { display: flex; justify-content: space-between; margin-top: 9px; }
+
+/* Messages */
+#chat { width: 380px; height: 372px; font-size: 16px; line-height: 1.32; }
+#chat header { inset: 0 0 auto; height: 66px; background: #f7f7f8f2; border-bottom: 1px solid #dfdfe2; text-align: center; font-size: 11px; padding-top: 7px; z-index: 1; } #chat header i { display: block; width: 32px; height: 32px; margin: 0 auto 2px; border-radius: 50%; background: linear-gradient(#a9b1c4, #7d869c); color: #fff; font: 600 14px/32px Inter; }
+#chat p { position: absolute; width: max-content; max-width: 252px; padding: 7px 13px; border-radius: 18px; background: #e9e9eb; left: 14px; } #chat p.me { left: auto; right: 14px; background: #0a7cff; color: #fff; }
+#chat small { position: absolute; font-size: 11px; font-weight: 500; }
+
+/* A page with a chart */
+#chart { width: 560px; height: 420px; background: #fafafa; font-size: 13px; }
+#chart aside { inset: 0 auto 0 0; width: 126px; border-right: 1px solid #e7e7ea; background: #f2f2f4; padding: 62px 0 0 10px; line-height: 1; } #chart aside p { padding: 9px 10px; border-radius: 6px 0 0 6px; color: #55555c; } #chart aside p.on { background: #e1e3f6; color: #2f36a8; font-weight: 600; }
+#chart .main { left: 126px; right: 0; top: 0; bottom: 0; padding: 20px 24px; background: #fff; }
+#chart h1 { font-size: 20px; letter-spacing: -.02em; font-weight: 650; } #chart .tabs { margin-top: 12px; gap: 18px; border-bottom: 1px solid #e7e7ea; } #chart .tabs span { padding-bottom: 8px; color: #6d6d75; } #chart .tabs .on { color: #2f36a8; font-weight: 600; box-shadow: 0 2px #4a53d8; }
+#chart .big { font-size: 28px; font-weight: 650; letter-spacing: -.03em; }
+#chart table { width: 100%; border-collapse: collapse; margin-top: 4px; } #chart td { border-top: 1px solid #ececef; padding: 7px 0; }
+
+/* A terminal */
+#terminal { width: 760px; height: 300px; background: #1b1b20; color: #dededf; font: 400 15.5px/1.42 Menlo, "DejaVu Sans Mono", monospace; }
+#terminal header { height: 32px; background: #37373c; padding: 0 12px; color: #b9b9bd; font: 600 13px Inter; } #terminal header span { flex: 1; text-align: center; margin-right: 52px; }
+#terminal pre { font: inherit; padding: 6px 10px; } #terminal u { text-decoration: none; color: #8a8a90; } #terminal em { font-style: normal; color: #ff6e67; } #terminal i { font-style: normal; color: #5fd38a; } #terminal b { color: #6cb6ff; font-weight: 400; }
+
+/* A recipe on a web page */
+#recipe { width: 420px; height: 480px; font: 400 15px/1.5 Inter; }
+#recipe nav { height: 46px; padding: 0 20px; border-bottom: 1px solid #eee7dd; gap: 18px; font-size: 13px; } #recipe nav b { font: 650 19px Fraunces; margin-right: auto; }
+#recipe img { display: block; width: 420px; height: 214px; object-fit: cover; object-position: 50% 70%; } #recipe h1 { font: 600 29px/1.15 Fraunces; letter-spacing: -.01em; margin: 16px 0 6px; } #recipe .body { padding: 0 20px; }
+#recipe li { margin-left: 18px; padding: 1px 0; } #recipe h2 { font: 600 18px Fraunces; margin: 13px 0 4px; }
+
+/* A map */
+#map { width: 560px; height: 480px; font-size: 14px; }
+#map .box { background: #fff; border-radius: 8px; box-shadow: 0 1px 5px #00000052; }
+
+/* An event on a web page */
+#poster { width: 390px; height: 520px; background: #fff; font-size: 14px; }
+#poster img { display: block; width: 390px; height: 236px; object-fit: cover; object-position: 25% 50%; } #poster h1 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+#poster .button { border-radius: 7px; background: #1d1d1f; color: #fff; padding: 9px 0; flex: 1; text-align: center; font-weight: 600; } #poster .button + .button { background: #ececef; color: #1d1d1f; }
+#poster .info { gap: 12px; padding: 10px 0; } #poster .info svg { width: 20px; color: #6d6d75; }
+
+/* A drawing program */
+#colours { width: 780px; height: 520px; background: #e8e8e8; font-size: 12px; }
+#colours aside { top: 0; bottom: 0; background: #fff; border: 0 solid #dcdcdc; } #colours .layers { left: 0; width: 158px; border-right-width: 1px; padding-top: 12px; } #colours .layers p { padding: 5px 12px; white-space: nowrap; } #colours .layers .on { background: #dcebff; }
+#colours .inspector { right: 0; width: 196px; border-left-width: 1px; padding: 14px; } #colours .inspector p { gap: 8px; padding: 5px 0; } #colours .inspector i { width: 18px; height: 18px; border-radius: 4px; box-shadow: inset 0 0 0 1px #0002; } #colours .inspector h4 { font-size: 12px; font-weight: 600; margin: 14px -14px 6px; padding: 12px 14px 0; border-top: 1px solid #e6e6e6; }
+
+/* A calendar */
+#week { width: 930px; height: 330px; font-size: 12.5px; line-height: 1.3; }
+#week .day { top: 0; bottom: 0; width: 172px; border-left: 1px solid #e2e2e5; } #week h3 { height: 40px; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 6px; color: #55555b; }
+#week .day p { position: absolute; left: 2px; right: 5px; border-radius: 5px; padding: 4px 8px; border-left: 3px solid; overflow: hidden; } #week .day p span { display: block; opacity: .8; }
+#week hr { position: absolute; left: 56px; right: 0; border: 0; border-top: 1px solid #ebebee; } #week .hour { left: 0; width: 48px; text-align: right; font-size: 11px; color: #8a8a90; transform: translateY(-50%); }
+
+/* The weather */
+#weather { width: 380px; height: 380px; background: linear-gradient(#4577a8, #86a9c6 75%, #9db7cb); color: #fff; font-size: 15px; }
+#weather .card { left: 16px; right: 16px; border-radius: 14px; background: #2e5c8a59; padding: 10px 15px; } #weather small { color: #ffffffb8; font-weight: 500; font-size: 12px; }
+#weather .day { height: 37px; border-top: 1px solid #ffffff2e; gap: 12px; font-weight: 500; } #weather .day i { flex: 1; height: 4px; border-radius: 2px; background: #1e456b66; position: relative; } #weather .day i::after { content: ""; position: absolute; inset: 0 var(--r) 0 var(--l); border-radius: 2px; background: linear-gradient(90deg, #7fd0ff, #b7ecd0); }
+
+/* An email */
+#wifi { width: 560px; height: 380px; font-size: 15px; line-height: 1.5; }
+#wifi .tools { height: 46px; padding: 0 22px; gap: 24px; color: #6a6a70; border-bottom: 1px solid #e5e5e8; } #wifi .tools svg { width: 19px; }
+#wifi .avatar { width: 40px; height: 40px; border-radius: 50%; background: #d9a441; color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 15px; margin-right: 12px; flex: none; }
+
+/* A receipt in a PDF reader */
+#receipt { width: 390px; height: 500px; background: #d3d3d6; font-size: 11.5px; line-height: 1.5; }
+#receipt header { height: 40px; background: #f3f3f5; border-bottom: 1px solid #c6c6ca; padding: 0 14px; font-size: 13px; font-weight: 600; gap: 14px; } #receipt header small { font-weight: 400; margin-left: auto; font-size: 12px; }
+#receipt .page { position: absolute; left: 18px; top: 58px; width: 384px; height: 560px; background: #fff; box-shadow: 0 2px 9px #0004; padding: 30px 32px; } #receipt table { width: 100%; border-collapse: collapse; margin-top: 20px; } #receipt td, #receipt th { text-align: right; padding: 6px 0; border-bottom: 1px solid #e6e6e6; font-weight: 400; } #receipt th { font-weight: 600; border-color: #222; } #receipt :is(td, th):first-child { text-align: left; }
+
+/* An order in a shop */
+#order { width: 560px; height: 500px; font-size: 14px; }
+#order nav { height: 52px; padding: 0 28px; gap: 22px; background: #16233a; color: #fff; } #order nav b { font: 800 19px Archivo; margin-right: auto; }
+#order h1 { font-size: 23px; font-weight: 650; letter-spacing: -.02em; } #order img { width: 132px; height: 112px; object-fit: cover; border-radius: 6px; margin-right: 18px; }
+#order .step { flex: 1; font-size: 12px; color: #6b6b72; } #order .step::before { content: ""; display: block; height: 5px; margin: 0 4px 8px 0; background: #dfe2e8; border-radius: 3px; } #order .done { color: #16233a; } #order .done::before { background: #1b8a4b; }
+</style>
+
+<section id="train">
+  <div class="row tabs"><div class="lights"><i></i><i></i><i></i></div><div class="row tab"><i></i>Your booking</div><div class="row tab off"><i style="background:#c9434f"></i>Hotels in Stockholm</div></div>
+  <nav class="row"><b>Tåglinjen</b><span>Buy ticket</span><span>My trips</span><span>Timetable</span><span>Help</span><span style="margin-left:auto">Sign out</span></nav>
+  <div class="at row" style="left:30px;top:116px;gap:12px"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="#00735c"/><path d="m9 15.5 4.2 4.2L21.5 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Your trip is booked</h1></div></div>
+  <p class="at" style="left:30px;top:156px;color:#55585f">The ticket has been sent by email. Booking number <b style="color:#1d1d1f">KX7 41P</b></p>
+  <div class="at trip">
+    <div class="row apart" style="padding-bottom:0"><b>Monday 4 January</b><small>Train 426, direct</small></div>
+    <div class="row apart" style="padding-top:9px"><div><strong>08:12</strong><br>Göteborg C</div><div style="flex:1;margin:0 22px;text-align:center"><small>3 h 8 min</small><div style="border-top:2px solid #00735c;margin-top:3px;height:20px"></div></div><div><strong>11:20</strong><br>Stockholm C</div></div>
+    <div class="row details"><div><small>Coach</small><b>4</b></div><div><small>Seat</small><b>32, window</b></div><div><small>Platform</small><b>7</b></div><div><small>Traveller</small><b>1 adult</b></div></div>
+    <div style="border-top:1px solid #e6e6e8;color:#00735c;font-weight:600">Change or cancel</div>
+  </div>
+  <div class="at price"><b>Payment</b><p><span>2nd class</span><span>395 kr</span></p><p><span>Seat</span><span>45 kr</span></p><p style="border-top:1px solid #e6e6e8;padding-top:9px"><b>Total</b><b>440 kr</b></p><p style="color:#00735c;font-weight:600">Show receipt</p></div>
+</section>
+
+<section id="chat">
+  <header class="at"><i>M</i>Maja</header>
+  <p style="top:42px">Haha yes exactly</p>
+  <small style="top:87px;left:0;right:0;text-align:center">Today 11:42</small>
+  <p style="top:109px">Are you still on for dinner on Friday?</p>
+  <p class="me" style="top:167px">Yes! Where?</p>
+  <p style="top:209px">Café Linnea, Storgatan 18. Table for four at 19:00</p>
+  <p class="me" style="top:267px">Perfect, I’ll bring the cake</p>
+  <small style="top:303px;right:18px">Delivered</small>
+  <div class="at row" style="left:14px;right:14px;top:328px;gap:10px;color:#8a8a90"><span style="width:28px;height:28px;border-radius:50%;background:#e9e9eb;text-align:center;font-size:21px;line-height:26px">+</span><span style="flex:1;border:1px solid #d3d3d7;border-radius:15px;padding:3px 12px;font-size:15px">Message</span></div>
+</section>
+
+<section id="chart">
+  <aside class="at"><b class="at" style="left:20px;top:26px;font-size:15px">Kraftnära</b><p>Overview</p><p class="on">Electricity</p><p>Invoices</p><p>Contract</p><p>Moving</p><p>Settings</p></aside>
+  <div class="at main"><h1>Electricity</h1><div class="row tabs"><span>Day</span><span>Month</span><span class="on">Year</span></div>
+    <div class="row" style="margin-top:14px;gap:10px;align-items:baseline"><span class="big">412 kWh</span><small>in December, 9% less than last year</small></div>
+    <svg width="386" height="172" viewBox="0 0 440 196" style="margin-top:14px" font-size="12" fill="#7b7b83">
+      <g stroke="#ececef"><path d="M30 12H440M30 52H440M30 92H440M30 132H440"/></g><path d="M30 172H440" stroke="#c9c9cf"/>
+      <text x="0" y="16">400</text><text x="0" y="56">300</text><text x="0" y="96">200</text><text x="0" y="136">100</text><text x="13" y="176">0</text>
+      <g fill="#b9bdf0"><path d="M38 21h22V172H38zM72 35h22V172H72zM106 58h22V172h-22zM140 92h22V172h-22zM174 112h22V172h-22zM208 121h22V172h-22zM242 125h22V172h-22zM276 118h22V172h-22zM310 101h22V172h-22zM344 74h22V172h-22zM378 40h22V172h-22z"/></g><path d="M412 7h22V172h-22z" fill="#4a53d8"/>
+      <g text-anchor="middle"><text x="49" y="190">Jan</text><text x="83" y="190">Feb</text><text x="117" y="190">Mar</text><text x="151" y="190">Apr</text><text x="185" y="190">May</text><text x="219" y="190">Jun</text><text x="253" y="190">Jul</text><text x="287" y="190">Aug</text><text x="321" y="190">Sep</text><text x="355" y="190">Oct</text><text x="389" y="190">Nov</text><text x="423" y="190">Dec</text></g></svg>
+    <table><tr><td>December</td><td>412 kWh</td><td>531 kr</td></tr><tr><td>November</td><td>330 kWh</td><td>418 kr</td></tr></table></div>
+</section>
+
+<section id="terminal"><header class="row"><div class="lights"><i></i><i></i><i></i></div><span>bakery — node — 80×24</span></header>
+<pre><u>Last login: Mon Dec 28 09:14:02 on ttys003</u>
+<i>~/bakery</i> <b>main</b> % npm run dev
+
+&gt; bakery@1.4.0 dev
+&gt; node --watch server.js
+
+node:events:497
+      throw er; // Unhandled 'error' event
+      ^
+<em>Error: listen EADDRINUSE: address already in use :::3000</em>
+<u>    at Server.setupListenHandle [as _listen2] (node:net:1817:16)
+    at listenInCluster (node:net:1865:12)</u></pre></section>
+
+<section id="recipe">
+  <nav class="row"><b>Bakdags</b><span>Recipes</span><span>Baking</span><span>Season</span><svg width="17" viewBox="0 0 16 16"><path class="line" d="M10.6 10.6 14.2 14.2M12 6.8a5.2 5.2 0 1 1-10.4 0a5.2 5.2 0 0 1 10.4 0Z"/></svg></nav>
+  <img src="buns.jpg" alt="">
+  <div class="body"><h1>Cinnamon buns</h1><p style="font-size:13px;color:#6b6259"><span style="color:#d98a1c;letter-spacing:1px">★★★★★</span> 218 ratings &nbsp;·&nbsp; 2 h 10 min &nbsp;·&nbsp; Makes 24</p><h2>Dough</h2><ul><li>150 g butter</li><li>5 dl milk</li><li>50 g fresh yeast</li><li>1 dl sugar</li></ul></div>
+</section>
+
+<section id="map" style="background:url(map.png) 0 0 / 560px 480px">
+  <svg class="at" style="inset:0" width="560" height="480"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="way" d="M174 48L190 72L240 130L322 200L345 212L225 246L186 262L189 306L196 330L250 320" stroke="#1c50c9" stroke-width="8"/><path d="M174 48L190 72L240 130L322 200L345 212L225 246L186 262L189 306L196 330L250 320" stroke="#4a86ff" stroke-width="5"/></g>
+    <circle cx="174" cy="48" r="7" fill="#fff" stroke="#333" stroke-width="3"/><path d="M250 322C234 300 230 292 230 283a20 20 0 1 1 40 0C270 292 266 300 250 322Z" fill="#e0342b" stroke="#a51f18"/><circle cx="250" cy="283" r="7" fill="#fff"/></svg>
+  <div class="at box" style="left:278px;top:262px;padding:9px 14px"><b style="font-size:16px">Café Linnea, 9 min</b><br><span style="color:#5f6368;font-size:13px">Storgatan 18 · Closes 22:00</span></div>
+  <div class="at box row" style="left:12px;top:12px;width:286px;height:40px;padding:0 13px;gap:10px;font-size:15px">café linnea<svg style="margin-left:auto;color:#5f6368" width="17" viewBox="0 0 16 16"><path class="line" d="M10.6 10.6 14.2 14.2M12 6.8a5.2 5.2 0 1 1-10.4 0a5.2 5.2 0 0 1 10.4 0Z"/></svg></div>
+  <div class="at box" style="right:12px;top:12px;width:34px;text-align:center;font-size:21px;line-height:33px;color:#444">+<div style="border-top:1px solid #ddd">−</div></div>
+  <span class="at" style="right:0;bottom:0;background:#ffffffd9;padding:2px 6px;font-size:11px">© OpenStreetMap contributors &nbsp;Terms</span>
+</section>
+
+<section id="poster">
+  <img src="concert.jpg" alt="">
+  <div style="padding:16px 20px"><small style="color:#c2292e;font-weight:600;font-size:13px">Saturday 23 January at 20:00</small><h1>Norrsken + support</h1><p style="color:#6d6d75;margin-top:2px">Concert · 18 years and over</p>
+  <div class="row" style="gap:8px;margin:13px 0 8px"><span class="button">Tickets</span><span class="button">Interested</span></div>
+  <div class="row info"><svg viewBox="0 0 20 20" class="line"><path d="M10 18C6 13 4 10.500 4 8a6 6 0 0 1 12 0c0 2.500-2 5-6 10ZM10 10a2 2 0 1 0 0-4a2 2 0 0 0 0 4Z"/></svg><div><b>Hamnmagasinet</b><br><small>Göteborg</small></div></div>
+  <div class="row info"><svg viewBox="0 0 20 20" class="line"><path d="M3 5h14v11H3zM3 8.500h14M7 3v3M13 3v3"/></svg><div><b>Doors open at 19:00</b><br><small>Norrsken plays at about 21:15</small></div></div>
+  <div class="row info"><svg viewBox="0 0 20 20" class="line"><path d="M7 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6ZM1.500 17c0-3.500 2.500-5 5.500-5s5.500 1.500 5.500 5M13 9a3 3 0 0 0 0-6M15 12.500c2.300.5 3.500 2 3.500 4.500"/></svg><b>346 are going</b></div></div>
+</section>
+
+<section id="colours">
+  <aside class="at layers"><b style="padding:0 12px">Bakery website</b><p style="margin-top:12px;color:#777">Pages</p><p>Start</p><p style="background:#f0f0f0">Colours</p><p style="margin-top:12px;color:#777">Layers</p><p>▾ # Palette</p><p class="on">&emsp;▢ Berry</p><p>&emsp;▢ Honey</p><p>&emsp;▢ Rust</p><p>&emsp;▢ Plum</p><p>&emsp;▢ Night</p><p>▸ # Start, phone</p><p>▸ # Start, desktop</p><p>▸ # Menu</p><p>▸ # Old logo</p></aside>
+  <span class="at" style="left:182px;top:38px;color:#777;font-size:11px">Palette</span>
+  <div class="at" style="left:182px;top:56px;width:384px;height:148px;background:#fff;padding:18px;display:grid;grid-template-columns:repeat(5,1fr);gap:9px;font-size:10px;color:#555">
+    <div><div style="height:78px;border-radius:5px;background:#f3c33c;margin-bottom:6px"></div>#F3C33C</div><div><div style="height:78px;border-radius:5px;background:#ef6f3a;margin-bottom:6px"></div>#EF6F3A</div><div><div style="height:78px;border-radius:5px;background:#d3314b;margin-bottom:6px;outline:1.5px solid #0d8bff"></div>#D3314B</div><div><div style="height:78px;border-radius:5px;background:#6a2a78;margin-bottom:6px"></div>#6A2A78</div><div><div style="height:78px;border-radius:5px;background:#1f2a5c;margin-bottom:6px"></div>#1F2A5C</div></div>
+  <span class="at" style="left:182px;top:226px;color:#777;font-size:11px">Start, phone</span>
+  <div class="at" style="left:182px;top:244px;width:176px;height:330px;background:#fff6dc;overflow:hidden"><div class="row apart" style="padding:12px 14px;color:#1f2a5c"><b style="font:800 14px Archivo">Bageri Solsidan</b>☰</div><img src="buns.jpg" style="width:176px;height:112px;object-fit:cover;object-position:50% 70%"><h2 style="font:800 25px/1 Archivo;color:#d3314b;padding:14px 14px 8px">Fresh from six&nbsp;every morning</h2><p style="padding:0 14px;color:#1f2a5c">Storgatan 4, by the square</p></div>
+  <span class="at" style="left:386px;top:226px;color:#777;font-size:11px">Start, desktop</span>
+  <div class="at" style="left:386px;top:244px;width:400px;height:330px;background:#d3314b;color:#fff6dc"><div class="row" style="padding:14px 18px;gap:14px"><b style="font:800 15px Archivo">Bageri Solsidan</b><span>Bread</span><span>Cakes</span></div><h2 style="font:800 43px/.96 Archivo;padding:26px 18px">Fresh<br>from six</h2></div>
+  <aside class="at inspector"><div class="row apart"><b>Design</b><span style="color:#777">Prototype</span><span style="color:#777">100%</span></div><h4>Layout</h4><p class="row"><span style="color:#888">W</span>62<span style="color:#888;margin-left:34px">H</span>78</p><p class="row"><span style="color:#888">X</span>172<span style="color:#888;margin-left:28px">Y</span>18</p><h4>Fill</h4><p class="row"><i style="background:#d3314b"></i>D3314B<span style="margin-left:auto;color:#888">100%</span></p><h4>Colours in this file</h4><p class="row"><i style="background:#f3c33c"></i>Honey</p><p class="row"><i style="background:#ef6f3a"></i>Rust</p><p class="row"><i style="background:#d3314b"></i>Berry</p><p class="row"><i style="background:#6a2a78"></i>Plum</p><p class="row"><i style="background:#1f2a5c"></i>Night</p><h4>Export</h4></aside>
+</section>
+
+<section id="week">
+  <hr style="top:40px"><hr style="top:88px"><hr style="top:136px"><hr style="top:184px"><hr style="top:232px"><hr style="top:280px"><hr style="top:328px">
+  <span class="at hour" style="top:88px">09:00</span><span class="at hour" style="top:136px">10:00</span><span class="at hour" style="top:184px">11:00</span><span class="at hour" style="top:232px">12:00</span><span class="at hour" style="top:280px">13:00</span>
+  <div class="at day" style="left:56px"><h3>Mon 4</h3><p style="top:50px;height:145px;background:#ffe3d8;color:#8c3a12;border-color:#f0803c"><b>Train to Stockholm</b><span>08:12, coach 4, seat 32</span></p><p style="top:234px;height:44px;background:#dce9ff;color:#1a4b9c;border-color:#3f83f0"><b>Lunch with Omar</b><span>12:00</span></p></div>
+  <div class="at day" style="left:228px"><h3>Tue 5</h3><p style="top:90px;height:142px;background:#dce9ff;color:#1a4b9c;border-color:#3f83f0"><b>Workshop with the design team</b><span>09:00–12:00, room Vinga</span></p></div>
+  <div class="at day" style="left:400px"><h3>Wed 6</h3><p style="top:112px;height:46px;background:#ddf3e1;color:#1f6330;border-color:#43b45c"><b>Dentist 09:30</b><span>Dr. Ek</span></p><p style="top:258px;height:90px;background:#ffe3d8;color:#8c3a12;border-color:#f0803c"><b>Train home</b><span>12:35</span></p></div>
+  <div class="at day" style="left:572px"><h3>Thu 7</h3><p style="top:90px;height:22px;padding-top:2px;background:#dce9ff;color:#1a4b9c;border-color:#3f83f0"><b>Stand-up</b></p><p style="top:138px;height:70px;background:#ece2ff;color:#55309c;border-color:#9565ee"><b>Budget review</b><span>10:00–11:30</span></p></div>
+  <div class="at day" style="left:744px"><h3>Fri 8</h3><p style="top:90px;height:22px;padding-top:2px;background:#dce9ff;color:#1a4b9c;border-color:#3f83f0"><b>Stand-up</b></p><p style="top:186px;height:46px;background:#ddf3e1;color:#1f6330;border-color:#43b45c"><b>Collect the parcel</b><span>11:00</span></p><p style="top:282px;height:60px;background:#dce9ff;color:#1a4b9c;border-color:#3f83f0"><b>Demo</b><span>13:00</span></p></div>
+  <div class="at day" style="left:916px"></div>
+</section>
+
+<section id="weather">
+  <div style="text-align:center;padding-top:14px"><p style="font-size:25px;line-height:1.2">Göteborg</p><p style="font-size:62px;font-weight:250;line-height:1.05;letter-spacing:-.04em">−2°</p><p style="font-weight:500">Sunny spells &nbsp;H:1° L:−6°</p></div>
+  <div class="at card" style="top:144px;height:114px"><small>Snow is expected on Thursday</small><div class="row apart" style="border-top:1px solid #ffffff2e;margin-top:6px;padding-top:7px;text-align:center;font-weight:500;font-size:13px"><span>Now<br><svg width="22" height="22" viewBox="0 0 22 22" style="margin:1px auto"><circle cx="11" cy="11" r="6" fill="#ffd94f"/></svg>−2°</span><span>15<br><svg width="22" height="22" viewBox="0 0 22 22" style="margin:1px auto"><circle cx="13" cy="8" r="5" fill="#ffd94f"/><path d="M6 17a4 4 0 0 1 .5-8a5 5 0 0 1 9.500 1a3.500 3.500 0 0 1 0 7Z" fill="#fff"/></svg>−2°</span><span>16<br><svg width="22" height="22" viewBox="0 0 22 22" style="margin:1px auto"><path d="M6 17a4 4 0 0 1 .5-8a5 5 0 0 1 9.500 1a3.500 3.500 0 0 1 0 7Z" fill="#fff"/></svg>−3°</span><span>17<br><svg width="22" height="22" viewBox="0 0 22 22" style="margin:1px auto"><path d="M6 17a4 4 0 0 1 .5-8a5 5 0 0 1 9.500 1a3.500 3.500 0 0 1 0 7Z" fill="#fff"/></svg>−4°</span><span>18<br><svg width="22" height="22" viewBox="0 0 22 22" style="margin:1px auto"><path d="M14 4a7 7 0 1 0 5 11A7.500 7.500 0 0 1 14 4Z" fill="#fff"/></svg>−4°</span><span>19<br><svg width="22" height="22" viewBox="0 0 22 22" style="margin:1px auto"><path d="M14 4a7 7 0 1 0 5 11A7.500 7.500 0 0 1 14 4Z" fill="#fff"/></svg>−5°</span></div></div>
+  <div class="at card" style="top:268px;height:200px"><small>10-day forecast</small><div class="row day" style="margin-top:6px"><span style="width:76px">Today</span>☀<span style="opacity:.7">−6°</span><i style="--l:4%;--r:40%"></i>1°</div><div class="row day"><span style="width:76px">Tue</span>☁<span style="opacity:.7">−4°</span><i style="--l:20%;--r:30%"></i>2°</div><div class="row day"><span style="width:76px">Wed</span>☁<span style="opacity:.7">−3°</span><i style="--l:26%;--r:20%"></i>3°</div></div>
+</section>
+
+<section id="wifi">
+  <div class="row tools"><svg viewBox="0 0 20 20" class="line"><path d="M3 5h14v11H3zM3 5l7 6 7-6"/></svg><svg viewBox="0 0 20 20" class="line"><path d="M3 4h14v4H3zM4 8v8h12V8M8 11h4"/></svg><svg viewBox="0 0 20 20" class="line"><path d="M4 6h12M8 6V4h4v2M5.500 6l.8 11h7.400l.8-11"/></svg><svg viewBox="0 0 20 20" class="line" style="margin-left:auto"><path d="M8 5 3 10l5 5M3 10h9c3 0 5 2 5 5"/></svg><svg viewBox="0 0 20 20" class="line"><path d="m12 5 5 5-5 5M17 10H8c-3 0-5 2-5 5"/></svg></div>
+  <div style="padding:18px 24px"><h1 style="font-size:21px;font-weight:650;letter-spacing:-.02em">Before you arrive on Friday</h1>
+  <div class="row" style="margin:14px 0 16px"><span class="avatar">HS</span><div style="line-height:1.35"><b>Hotel Solrosen</b><br><small style="font-size:13px">To: me</small></div><small style="margin-left:auto;align-self:start;font-size:13px">Tue 22 Dec 16:08</small></div>
+  <p>Hi, and welcome to Hotel Solrosen!</p><p style="margin-top:10px">Check in from 15:00. If you come after 22:00, use the door code 5190.</p>
+  <p style="margin-top:12px"><b>Wifi:</b> Solrosen Guest<br><b>Password:</b> sommar-regn-42</p><p style="margin-top:12px">Breakfast is served from 07:00 to 10:00 in the dining room on the ground floor.</p><p style="margin-top:12px">See you soon,<br>Karin</p></div>
+</section>
+
+<section id="receipt"><header class="row"><div class="lights"><i></i><i></i><i></i></div>receipt-20261128.pdf<small>Page 1 of 1</small></header>
+  <div class="page"><div class="row apart" style="align-items:start"><div><b style="font:800 21px Archivo">Järnbutiken</b><br>Verkstadsgatan 11<br>Göteborg</div><div style="text-align:right"><b>Receipt 20418</b><br>28 November 2026<br>14:22</div></div>
+  <table><tr><th>Item</th><th>No.</th><th>Price</th><th>Sum</th></tr><tr><td>Paint, white 3 l</td><td>1</td><td>349</td><td>349,00</td></tr><tr><td>Brush 50 mm</td><td>1</td><td>89</td><td>89,00</td></tr><tr><td>Masking tape</td><td>1</td><td>45</td><td>45,00</td></tr><tr><td>Hooks</td><td>6</td><td>13</td><td>78,00</td></tr><tr><td>Of which VAT 25%</td><td></td><td></td><td>112,20</td></tr><tr><td style="font-size:15px;font-weight:650">Total</td><td></td><td></td><td style="font-size:15px;font-weight:650;white-space:nowrap">561,00 kr</td></tr></table>
+  <p style="margin-top:20px">Paid by card ending 0042</p><p style="margin-top:12px">Open purchase 30 days. Keep the receipt. Mixed paint can’t be returned.</p></div></section>
+
+<section id="order">
+  <nav class="row"><b>Ljudhuset</b><span>Products</span><span>Shops</span><span>Basket</span></nav>
+  <div style="padding:22px 28px"><small style="font-size:13px">My orders › Order 4471</small><h1 style="margin:5px 0 18px">Arrives on Thursday 3 December</h1>
+  <div class="row" style="align-items:start"><div class="step done"><b>Ordered</b><br>25 Nov</div><div class="step done"><b>Packed</b><br>26 Nov</div><div class="step done"><b>Sent</b><br>27 Nov</div><div class="step">Delivered</div></div>
+  <div class="row" style="margin-top:20px;padding:16px 0;border:solid #e4e6ea;border-width:1px 0"><img src="headphones.jpg" alt=""><div><b style="font-size:16px">Headphones, on-ear</b><br><span style="color:#6b6b72">Black and blue, with cable<br>1 item</span><br><b>449 kr</b></div><span class="field" style="margin-left:auto;align-self:start;font-weight:600">Track</span></div>
+  <div class="row" style="margin-top:16px;align-items:start;gap:60px"><div><b>Delivery</b><br>Parcel locker<br>Kungshöjdsgatan 9</div><div><b>Payment</b><br>Card ending 0042<br>449 kr</div></div></div>
+</section>
+
+<!-- Not a screenshot: the photo behind the window. -->
+<section id="lake" style="width:960px;height:600px;background:url(lake.jpg) center / cover"></section>
+</html>
