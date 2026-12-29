@@ -36,7 +36,9 @@ final class WindowTests: XCTestCase {
 
     func testPicturesOfEveryState() async throws {
         guard ProcessInfo.processInfo.environment["GLIMT_PICTURES"] != nil else { throw XCTSkip("Only for looking") }
-        let model = box.model()
+        let updates = Updates(version: "1.1", own: box.own), updater = FakeUpdater()
+        updates.updater = updater
+        let model = box.model(updates)
         func picture(_ view: some View, _ name: String, dark: Bool = false) async throws {
             let window = GlassWindow(view)
             window.isReleasedWhenClosed = false
@@ -62,6 +64,12 @@ final class WindowTests: XCTestCase {
         try await panel("empty")
         try await picture(SettingsView(model: model, hotKey: HotKey(defaults: box.own)), "settings")
         try await picture(SettingsView(model: model, hotKey: HotKey(defaults: box.own)), "settings-dark", dark: true)
+        updates.found("1.2")
+        try await picture(SettingsView(model: model, hotKey: HotKey(defaults: box.own)), "settings-update")
+        for at in 0..<9 { try box.capture("\(at).png", drawing: at, size: CGSize(width: 1200, height: 750), age: Double(at) * 4000) }
+        await until("shots") { model.wall.items.count == 9 }
+        try await panel("update")
+        try await panel("update-dark", dark: true)
         try FileManager.default.removeItem(at: box.folder)
         await until("missing") { model.library.folderIsMissing }
         try await panel("missing")

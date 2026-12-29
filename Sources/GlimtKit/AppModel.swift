@@ -26,6 +26,7 @@ public final class AppModel: ObservableObject {
     }
 
     let settings: ScreenshotSettings
+    let updates: Updates
     let library = Library()
     let index: TextIndex
     let thumbnails = Thumbnails()
@@ -51,8 +52,9 @@ public final class AppModel: ObservableObject {
     private var watching: Set<AnyCancellable> = []
     private var closing: DispatchWorkItem?
 
-    public init(settings: ScreenshotSettings, places: Places = .standard, board: NSPasteboard = .general) {
+    public init(settings: ScreenshotSettings, updates: Updates? = nil, places: Places = .standard, board: NSPasteboard = .general) {
         self.settings = settings
+        self.updates = updates ?? Updates()
         self.places = places
         self.board = board
         index = TextIndex(file: places.support.appendingPathComponent("text.sqlite"))
@@ -291,10 +293,16 @@ extension AppModel {
         return menu
     }
 
+    func checkForUpdates() {
+        closeWindow()
+        updates.check()
+    }
+
     func appMenu(includingOpen: (() -> Void)? = nil) -> NSMenu {
         let menu = NSMenu()
         if let includingOpen { menu.addItem(ActionItem("Open Glimt", handler: includingOpen)); menu.addItem(.separator()) }
         menu.addItem(ActionItem("Settings…", key: ",") { [weak self] in self?.openSettings() })
+        if updates.isAvailable { menu.addItem(ActionItem(updates.title) { [weak self] in self?.checkForUpdates() }) }
         menu.addItem(ActionItem("Move from Desktop…") { [weak self] in self?.moveFromDesktop() })
         menu.items.last?.isHidden = !settings.isOn
         menu.addItem(.separator())

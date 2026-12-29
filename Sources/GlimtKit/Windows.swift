@@ -3,9 +3,10 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var settings: ScreenshotSettings
+    @ObservedObject var updates: Updates
     @ObservedObject var hotKey: HotKey
 
-    init(model: AppModel, hotKey: HotKey) { (self.model, settings, self.hotKey) = (model, model.settings, hotKey) }
+    init(model: AppModel, hotKey: HotKey) { (self.model, settings, updates, self.hotKey) = (model, model.settings, model.updates, hotKey) }
 
     var body: some View {
         Form {
@@ -32,6 +33,17 @@ struct SettingsView: View {
                     Button("Move from Desktop…") { model.moveFromDesktop() }.glassButton().disabled(!settings.isOn)
                 }
             }
+            if updates.isAvailable {
+                Section {
+                    Toggle(isOn: $updates.checksAutomatically) {
+                        Text("Check for updates automatically")
+                        Text("Once a day, Glimt asks GitHub for the newest version. GitHub sees your IP address, as when you open a web page. Nothing else about you or your screenshots is sent.")
+                    }
+                    LabeledContent("Glimt \(updates.version)") {
+                        Button(updates.title) { updates.check() }.glassButton()
+                    }
+                }
+            }
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
@@ -44,6 +56,7 @@ struct SettingsView: View {
 struct WelcomeView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var settings: ScreenshotSettings
+    @ObservedObject var updates: Updates
     let shortcut: String
     let close: () -> Void
     @State private var openAtLogin = true
@@ -51,7 +64,7 @@ struct WelcomeView: View {
     @State private var hasTaken = false
 
     init(model: AppModel, shortcut: String, close: @escaping () -> Void) {
-        (self.model, settings, self.shortcut, self.close) = (model, model.settings, shortcut, close)
+        (self.model, settings, updates, self.shortcut, self.close) = (model, model.settings, model.updates, shortcut, close)
     }
 
     var body: some View {
@@ -80,7 +93,16 @@ struct WelcomeView: View {
             Text("You can put both back in Glimt’s settings.").foregroundStyle(Color.quiet)
         }
         .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 18)
-        Toggle("Open at login", isOn: $openAtLogin).padding(.top, 18)
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("Open at login", isOn: $openAtLogin)
+            if updates.isAvailable {
+                Toggle(isOn: $updates.checksAutomatically) {
+                    Text("Check for updates")
+                    Text("Asks GitHub once a day. Your screenshots never leave your Mac.").font(.callout).foregroundStyle(Color.quiet)
+                }
+            }
+        }
+        .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 18)
         HStack(spacing: 10) {
             Button("Not Now", action: close).glassButton()
             Button("Turn On") {

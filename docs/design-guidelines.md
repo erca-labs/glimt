@@ -17,8 +17,9 @@ Everything is measured against that sentence. If a control helps with neither, l
 4. **Say what a click does.** Pointing at a screenshot shows "Copy". No unlabelled icons, apart from "···".
 5. **Everything can be undone.** Marking up is done on a copy, and ⌘Z puts back what was moved to the Trash.
 6. **Leave the Mac as it was.** Ask before changing a setting, and put it back when asked.
-7. **Private.** The text in screenshots is read on the Mac. The app never uses the network, and doesn't keep what was searched
-   for.
+7. **Private, and open about it.** The text in screenshots is read on the Mac, and Glimt doesn't keep what was searched for. It
+   goes online for updates and nothing else, says so before the first time, and can be told not to. If that ever changes, the
+   settings, [SECURITY.md](../SECURITY.md) and the landing page say it first.
 8. **A Mac app first.** Use macOS's own controls, menus, colours and shortcuts, and draw only what doesn't exist.
 
 ## Taking a screenshot
@@ -73,6 +74,7 @@ One window with the icon, one sentence on what Glimt does, and one decision: sav
 turn off Apple's thumbnail. Say both plainly. "Open at Login" is a checkbox, on from the start.
 
 - "Not Now" is as easy to press as "Turn On".
+- "Check for updates" is a checkbox too, on from the start. Glimt doesn't go online before this window has been closed.
 - Then ask the owner to take a screenshot, and show it. Trying it teaches more than text.
 - Don't ask for access to the Desktop here. That is asked when the owner chooses "Move from Desktop…", which is in the empty
   window and in the settings. Only after macOS has given access can Glimt count them, and ask "Move 38 screenshots and 2 recordings from
@@ -81,8 +83,14 @@ turn off Apple's thumbnail. Say both plainly. "Open at Login" is a checkbox, on 
 ## Settings
 
 "Glimt Settings" is a small window, opened with ⌘, or from the "···" in the corner, where Quit is too. It is on the same glass as the rest. It has the
-save folder, Copy new screenshots, Apple's thumbnail, Open at Login, the shortcut, and Move from Desktop…. Nothing that macOS already has a
+save folder, Copy new screenshots, Apple's thumbnail, Open at Login, the shortcut, Move from Desktop…, and updates. Nothing that macOS already has a
 setting for, such as light and dark. Settings are checkboxes, because a switch in ink looks the same on and off.
+
+## Updates
+
+- When there is a new version, "Update" is beside the "···" in the window, and in the menu and the settings. Otherwise they say
+  "Check for Updates…". It never pops up, and there is no badge or notification.
+- Pressing it shows what is new, in Sparkle's own window. Nothing is fetched or installed before the owner says so.
 
 ## States
 

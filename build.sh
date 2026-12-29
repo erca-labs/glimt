@@ -20,7 +20,12 @@ wait $code
 
 cp "$($build --show-bin-path)/Glimt" $app/Contents/MacOS/
 cp Resources/Info.plist $app/Contents/
+# What installs updates. It has its own signature, so it is copied as it is.
+mkdir $app/Contents/Frameworks
+cp -R .build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework $app/Contents/Frameworks/
+cp .build/artifacts/sparkle/Sparkle/LICENSE $app/Contents/Resources/Sparkle-LICENSE.txt
 codesign --force --sign - $app
+codesign --verify --deep --strict $app
 [[ "${1:-}" == --no-install ]] && exit
 
 if [[ "${1:-}" == --dmg ]]; then
