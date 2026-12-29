@@ -94,8 +94,10 @@ of small screenshots.
 
 - Choosing an age asks first, if any are that old: "Move 830 screenshots and 4 recordings to the Trash?" Cancel changes nothing.
   ⌘Z in the window puts them all back.
-- After that they go without a word, but never while the window is open.
-- One that is moved to the folder later, or put back from the Trash, counts from that day. Otherwise it would go at once.
+- After that they go without a word, looked for once an hour. Never while the window is open or within an hour after, because
+  something in it may just have been copied or dropped. Opening the window or choosing Never stops it at once.
+- One that is moved to the folder later, or put back from the Trash, counts from that day. Otherwise it would go at once. If the disk
+  doesn't know when it came, it stays.
 - It is only for the folder it was chosen for. In another one it is Never until the owner chooses again.
 
 ## Updates

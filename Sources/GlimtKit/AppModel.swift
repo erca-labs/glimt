@@ -46,7 +46,11 @@ public final class AppModel: ObservableObject {
     @Published private(set) var trashed: [[Trashed]] = []
     /// What the owner has just picked in the settings, while they are asked about it.
     @Published private var proposed: CleanUp?
-    private var isCleaningUp = false
+    /// What is being moved to the Trash now. Only one at a time, so that ⌘Z puts back all that the owner said yes to.
+    private var cleaning: Task<Void, Never>?
+    private var closedAt = Date.distantPast
+    /// How long after the window was closed old ones can go. Something in it may just have been copied or dropped as a file.
+    var rest: TimeInterval = 3600
     /// The tests have a Trash and an answer of their own.
     var toTrash: @Sendable (URL) throws -> URL? = { url in
         var place: NSURL?
@@ -100,6 +104,9 @@ public final class AppModel: ObservableObject {
         index.$revision.dropFirst().debounce(for: .milliseconds(200), scheduler: DispatchQueue.main)
             .sink { [weak self] _ in if self?.query.isEmpty == false { self?.refilter() } }.store(in: &watching)
         shapes.onChange = { [weak self] in self?.refilter() }
+        // They get old without anything happening in the folder.
+        Timer.publish(every: 3600, tolerance: 600, on: .main, in: .common).autoconnect()
+            .sink { [weak self] _ in MainActor.assumeIsolated { self?.moveOldToTrash() } }.store(in: &watching)
         settings.onFolderChange = { [weak self] in self?.openFolder() }
         settings.$isOn.dropFirst().removeDuplicates().sink { [weak self] _ in DispatchQueue.main.async { self?.openFolder() } }.store(in: &watching)
         openFolder()
@@ -145,7 +152,7 @@ public final class AppModel: ObservableObject {
     func windowClosed() {
         isOpen = false
         index.isPaused = false
-        moveOldToTrash()
+        closedAt = Date()
     }
 
     func windowOpened() {
@@ -223,50 +230,68 @@ public final class AppModel: ObservableObject {
         return settings.cleanUp.folder == library.folder?.standardizedFileURL.path ? settings.cleanUp : CleanUp()
     }
 
-    /// Nothing is moved, and nothing is changed, before the owner has seen how many it is about.
+    /// Nothing is moved, and nothing is changed, before the owner has seen how many it is about. Never can always be chosen.
     func choose(_ new: CleanUp) {
-        guard let folder = library.folder, proposed == nil else { return }
-        proposed = new // So that the settings show it, and go back if the answer is no.
-        DispatchQueue.main.async { MainActor.assumeIsolated {
-            defer { self.proposed = nil }
+        guard let folder = library.folder?.standardizedFileURL.path, proposed == nil else { return }
+        proposed = new // The settings show it, and go back if the answer is no. It also stops what goes by itself.
+        Task {
+            await cleaning?.value
+            defer { proposed = nil }
+            guard new.months == nil || library.isReadable else {
+                if library.hasLoaded { show(problem: "Glimt can’t see the screenshots now", "Choose an age when the folder is back.") }
+                return
+            }
+            let before = settings.cleanUp
             var new = new
-            new.folder = folder.standardizedFileURL.path
-            new.since = Date()
-            let old = new.due(self.library.shots)
+            new.folder = folder
+            // Those that were put back or moved here after the first yes still count from that day.
+            new.since = before.months != nil && before.folder == folder ? before.since : Date()
+            let old = new.due(library.shots).filter(\.isUnchanged)
             if let months = new.months, !old.isEmpty {
                 let title = "Move \(old.summary) to the Trash?"
                 let what = old.count == 1 ? "It is more than \(CleanUp.age(months)) old and takes" : "They are more than \(CleanUp.age(months)) old and take"
                 let detail = "\(what) \(old.size). That space is free once you empty the Trash. From now on, Glimt moves \(new.onlyRecordings ? "recordings" : "screenshots and recordings") there by itself when they get that old."
-                guard self.ask(title, detail, "Move to Trash") else { return }
+                guard ask(title, detail, "Move to Trash") else { return }
             }
-            self.settings.cleanUp = new
-            self.moveToTrash(old) { moved in
-                if !moved.isEmpty { self.trashed.append(moved) }
-                let left = old.filter { FileManager.default.fileExists(atPath: $0.url.path) }.count
-                if left > 0 { self.show(problem: "\(left) couldn’t be moved to the Trash", "They are still in the folder.") }
+            settings.cleanUp = new
+            guard !old.isEmpty else { return }
+            cleaning = Task {
+                let moved = await moveToTrash(old) { true }
+                cleaning = nil
+                if !moved.isEmpty { trashed.append(moved) }
+                library.reload()
+                let left = old.filter(\.isUnchanged).count
+                if left > 0 { show(problem: "\(left) couldn’t be moved to the Trash", "They are still in the folder.") }
             }
-        } }
-    }
-
-    /// Those that have become too old since last time. Never while the owner is looking at them, and not a part of what ⌘Z puts
-    /// back: the owner didn't just do this.
-    private func moveOldToTrash() {
-        guard !isOpen, !isCleaningUp, proposed == nil else { return }
-        moveToTrash(cleanUp.due(library.shots)) { _ in }
-    }
-
-    private func moveToTrash(_ shots: [Shot], done: @escaping ([Trashed]) -> Void) {
-        guard !shots.isEmpty else { return }
-        isCleaningUp = true
-        let toTrash = toTrash
-        DispatchQueue.global(qos: .userInitiated).async {
-            let moved = shots.compactMap { shot in (try? toTrash(shot.url)).map { (from: shot.url, to: $0) } }
-            DispatchQueue.main.async { MainActor.assumeIsolated {
-                self.isCleaningUp = false
-                done(moved)
-                if !moved.isEmpty { self.library.reload() }
-            } }
         }
+    }
+
+    /// Those that have become too old since last time. Never while the owner is looking at them or has just done so, and not a
+    /// part of what ⌘Z puts back: the owner didn't just do this.
+    func moveOldToTrash() {
+        guard !isOpen, cleaning == nil, proposed == nil, Date().timeIntervalSince(closedAt) >= rest else { return }
+        let rule = cleanUp, old = rule.due(library.shots)
+        guard !old.isEmpty else { return }
+        cleaning = Task {
+            let moved = await moveToTrash(old) { !isOpen && cleanUp == rule }
+            cleaning = nil
+            if !moved.isEmpty { library.reload() }
+        }
+    }
+
+    /// One by one, and only what still is what it was: a new file can have got the same name.
+    private func moveToTrash(_ shots: [Shot], while isWanted: () -> Bool) async -> [Trashed] {
+        let toTrash = toTrash
+        var moved: [Trashed] = []
+        for shot in shots {
+            guard isWanted() else { break }
+            let place = await Task.detached { () -> URL? in
+                guard shot.isUnchanged else { return nil }
+                return try? toTrash(shot.url)
+            }.value
+            if let place { moved.append((from: shot.url, to: place)) }
+        }
+        return moved
     }
 
     func dragEnded(accepted: Bool) { if accepted { closeWindow() } }

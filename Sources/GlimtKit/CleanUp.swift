@@ -22,9 +22,10 @@ struct CleanUp: Codable, Equatable {
             guard shot.created < limit, shot.isRecording || !onlyRecordings else { return false }
             // Some disks don't know when a file was made, and say 1970.
             guard shot.created.timeIntervalSince1970 > 86400 else { return false }
-            // An old one that was moved here or put back from the Trash since then would otherwise go at once.
-            if let added = added(shot), added > since { return added < limit }
-            return true
+            // An old one that was moved here or put back from the Trash since then would otherwise go at once. If the disk
+            // doesn't know when it came, it may be one of those.
+            guard let added = added(shot) else { return false }
+            return added <= since || added < limit
         }
     }
 }

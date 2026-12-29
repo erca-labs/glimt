@@ -39,10 +39,10 @@ final class CleanUpTests: XCTestCase {
         func due(_ rule: CleanUp, added: Date?) -> [String] { rule.due(shots, now: now, added: { _ in added }).map(\.url.lastPathComponent).sorted() }
         let rule = CleanUp(months: 3, since: since)
         XCTAssertEqual(due(CleanUp(), added: nil), [], "Never, from the start")
-        XCTAssertEqual(due(rule, added: nil), ["Old.mov", "Old.png", "Older.png"])
+        XCTAssertEqual(due(rule, added: nil), [], "It may have come yesterday")
         XCTAssertEqual(due(rule, added: since - day), ["Old.mov", "Old.png", "Older.png"])
-        XCTAssertEqual(due(CleanUp(months: 3, onlyRecordings: true, since: since), added: nil), ["Old.mov"])
-        XCTAssertEqual(due(CleanUp(months: 12, since: since), added: nil), ["Older.png"])
+        XCTAssertEqual(due(CleanUp(months: 3, onlyRecordings: true, since: since), added: since - day), ["Old.mov"])
+        XCTAssertEqual(due(CleanUp(months: 12, since: since), added: since - day), ["Older.png"])
         XCTAssertEqual(due(rule, added: now - day), [], "Moved here yesterday, so it stays for three months")
         XCTAssertEqual(due(rule, added: since + day), ["Old.mov", "Old.png", "Older.png"], "Moved here more than three months ago")
     }
@@ -50,7 +50,7 @@ final class CleanUpTests: XCTestCase {
     func testUnknownAgeIsNotOld() throws {
         let url = try box.capture("Unknown.png")
         try FileManager.default.setAttributes([.creationDate: Date(timeIntervalSince1970: 0)], ofItemAtPath: url.path)
-        XCTAssertEqual(CleanUp(months: 1).due(try Shot.list(in: box.folder, onlyCaptures: false), added: { _ in nil }), [])
+        XCTAssertEqual(CleanUp(months: 1).due(try Shot.list(in: box.folder, onlyCaptures: false), added: { _ in .distantPast }), [])
     }
 
     func testSpace() throws {
@@ -73,7 +73,7 @@ final class CleanUpTests: XCTestCase {
         await until("the question") { !self.questions.isEmpty && model.cleanUp.months == nil }
         XCTAssertTrue(questions[0].hasPrefix("Move 1 screenshot to the Trash? "), questions[0])
         XCTAssertNil(box.settings.cleanUp.months)
-        model.windowClosed()
+        model.moveOldToTrash()
         try await Task.sleep(for: .milliseconds(400))
         XCTAssertEqual(try names(box.folder), ["New.png", "Old.png"])
     }
@@ -91,9 +91,12 @@ final class CleanUpTests: XCTestCase {
         model.undoTrash()
         await until("all to come back") { model.library.shots.count == 4 }
         XCTAssertTrue(model.trashed.isEmpty)
-        model.windowClosed()
+        model.moveOldToTrash()
         try await Task.sleep(for: .milliseconds(400))
         XCTAssertEqual(try names(box.folder).count, 4, "What was put back isn't taken again")
+        model.choose(CleanUp(months: 1))
+        await until("the other age") { self.box.settings.cleanUp.months == 1 && model.cleanUp == self.box.settings.cleanUp }
+        XCTAssertEqual(try names(box.folder).count, 4, "Not when another age is chosen either")
         XCTAssertEqual(questions.count, 1)
     }
 
@@ -108,12 +111,66 @@ final class CleanUpTests: XCTestCase {
         try box.capture("Newest.png")
         await until("the newest") { model.library.shots.count == 3 }
         try await Task.sleep(for: .milliseconds(400))
-        XCTAssertEqual(try names(trash), [])
+        model.moveOldToTrash()
         model.windowClosed()
+        model.moveOldToTrash()
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertEqual(try names(trash), [], "It may just have been copied")
+        model.rest = 0
+        model.moveOldToTrash()
         await until("the old one to go") { model.library.shots.count == 2 }
         XCTAssertEqual(try names(trash), ["Old.png"])
         XCTAssertTrue(model.trashed.isEmpty, "⌘Z is for what the owner just did")
         XCTAssertEqual(questions, [])
+    }
+
+    func testStopsWhenTheWindowOpens() async throws {
+        for at in 0..<6 { try box.capture("Old \(at).png", age: (200 + Double(at)) * day) }
+        try await Task.sleep(for: .milliseconds(50))
+        box.settings.cleanUp = chosen(3)
+        let model = model(), move = model.toTrash
+        model.toTrash = { url in Thread.sleep(forTimeInterval: 0.2); return try move(url) }
+        await until("the first to go") { (try? self.names(self.trash).count) ?? 0 > 0 } // By itself, when Glimt starts.
+        model.windowOpened()
+        try await Task.sleep(for: .milliseconds(1500))
+        XCTAssertLessThan(try names(trash).count, 6)
+        XCTAssertGreaterThan(try names(box.folder).count, 0)
+    }
+
+    func testNoAgeWithoutAQuestionWhileLoading() async throws {
+        try box.capture("Old.png", age: 200 * day)
+        let model = model()
+        model.choose(CleanUp(months: 3))
+        await until("loading") { model.library.hasLoaded }
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertEqual(box.settings.cleanUp.months != nil, !questions.isEmpty)
+        if questions.isEmpty { XCTAssertEqual(try names(box.folder), ["Old.png"]) }
+    }
+
+    func testWhatReplacedAnOldOneStays() async throws {
+        let old = try box.capture("Same.png", age: 200 * day)
+        let model = model()
+        await until("loading") { model.library.shots.count == 1 }
+        model.ask = { [box] _, _, _ in
+            try? FileManager.default.removeItem(at: old)
+            _ = try? box?.capture("Same.png", text: "New")
+            return true
+        }
+        model.choose(CleanUp(months: 3))
+        await until("the choice") { self.box.settings.cleanUp.months == 3 }
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertEqual(try names(box.folder), ["Same.png"])
+        XCTAssertEqual(try names(trash), [])
+    }
+
+    func testNeverCanBeChosenWithoutTheFolder() async throws {
+        box.settings.cleanUp = chosen(3)
+        let model = model()
+        await until("loading") { model.library.hasLoaded }
+        try FileManager.default.removeItem(at: box.folder)
+        await until("it to be missed") { model.library.folderIsMissing }
+        model.choose(CleanUp())
+        await until("never") { self.box.settings.cleanUp.months == nil }
     }
 
     func testMovedFromTheDesktopStays() async throws {
@@ -140,7 +197,7 @@ final class CleanUpTests: XCTestCase {
         box.system.set(other.path, forKey: "location")
         await until("the other folder") { model.library.shots.count == 1 }
         XCTAssertNil(model.cleanUp.months)
-        model.windowClosed()
+        model.moveOldToTrash()
         try await Task.sleep(for: .milliseconds(400))
         XCTAssertEqual(try names(other), ["Old.png"])
     }

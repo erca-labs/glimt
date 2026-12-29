@@ -58,9 +58,9 @@ struct SettingsView: View {
                 } label: {
                     Text("Move old ones to the Trash")
                     Text("Glimt then does it by itself. They stay in the Trash until you empty it.")
-                }
-                Toggle("Only recordings", isOn: cleanUp(\.onlyRecordings)).disabled(model.cleanUp.months == nil)
-            }.disabled(!settings.isOn || library.folderIsMissing || library.folderIsBlocked)
+                }.disabled(!settings.isOn || !library.isReadable && model.cleanUp.months == nil) // Never can always be chosen.
+                Toggle("Only recordings", isOn: cleanUp(\.onlyRecordings)).disabled(!settings.isOn || !library.isReadable)
+            }
             if updates.isAvailable {
                 Section {
                     Toggle(isOn: $updates.checksAutomatically) {

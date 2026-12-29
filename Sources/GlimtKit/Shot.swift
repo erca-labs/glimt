@@ -31,6 +31,12 @@ public struct Shot: Identifiable, Hashable, Sendable {
         try? URL(fileURLWithPath: url.path).resourceValues(forKeys: [.addedToDirectoryDateKey]).addedToDirectoryDate
     }
 
+    /// The same file with the same content is still there.
+    var isUnchanged: Bool {
+        guard let now = Shot(url) else { return false }
+        return now.key == key && now.created == created
+    }
+
     /// macOS tags what it captures, whatever language the file name is in.
     static func isTaggedByMacOS(_ url: URL) -> Bool {
         getxattr(url.path, "com.apple.metadata:kMDItemIsScreenCapture", nil, 0, 0, 0) > 0
