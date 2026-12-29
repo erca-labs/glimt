@@ -47,6 +47,11 @@ jobs:
           persist-credentials: false
       - run: swift test --parallel --skip testManyScreenshots
       - run: ./build.sh --dmg
+      - name: The app starts, and stays open
+        run: |
+          build/Glimt.app/Contents/MacOS/Glimt &
+          sleep 8
+          kill $!
       - name: Pictures of the windows
         continue-on-error: true
         run: mkdir pictures && GLIMT_PICTURES="$PWD/pictures" swift test --skip-build --filter Pictures
