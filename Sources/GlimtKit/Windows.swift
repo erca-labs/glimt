@@ -58,18 +58,20 @@ struct WelcomeView: View {
     @ObservedObject var settings: ScreenshotSettings
     @ObservedObject var updates: Updates
     let shortcut: String
+    let icon: NSImage
     let close: () -> Void
     @State private var openAtLogin = true
     @State private var first: Thumbnail?
     @State private var hasTaken = false
 
-    init(model: AppModel, shortcut: String, close: @escaping () -> Void) {
-        (self.model, settings, updates, self.shortcut, self.close) = (model, model.settings, model.updates, shortcut, close)
+    /// The tests have an icon of their own, because GitHub's Macs never answer when they are asked for the app's.
+    init(model: AppModel, shortcut: String, icon: NSImage = NSApp.applicationIconImage, close: @escaping () -> Void) {
+        (self.model, settings, updates, self.shortcut, self.icon, self.close) = (model, model.settings, model.updates, shortcut, icon, close)
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 84, height: 84).accessibilityHidden(true)
+            Image(nsImage: icon).resizable().frame(width: 84, height: 84).accessibilityHidden(true)
             if !settings.isOn { ask } else if hasTaken { done } else { tryIt }
         }
         .multilineTextAlignment(.center)

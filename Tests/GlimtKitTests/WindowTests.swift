@@ -5,6 +5,7 @@ import XCTest
 @MainActor
 final class WindowTests: XCTestCase {
     var box: Sandbox!
+    let icon = NSImage(systemSymbolName: "eye.square.fill", accessibilityDescription: nil)!
     override func setUp() async throws { box = try Sandbox() }
     override func tearDown() async throws { box.cleanUp() }
 
@@ -47,7 +48,7 @@ final class WindowTests: XCTestCase {
         let model = box.model(updates)
         let views: [(String, AnyView)] = [
             ("settings", AnyView(SettingsView(model: model, hotKey: HotKey(defaults: box.own)))),
-            ("welcome", AnyView(WelcomeView(model: model, shortcut: "⇧⌘2") {})),
+            ("welcome", AnyView(WelcomeView(model: model, shortcut: "⇧⌘2", icon: icon) {})),
         ]
         for (name, view) in views {
             updates.found(nil)
@@ -104,8 +105,8 @@ final class WindowTests: XCTestCase {
             try await look(at: panel, name)
             panel.orderOut(nil)
         }
-        try await picture(WelcomeView(model: model, shortcut: "⇧⌘2") {}, "welcome")
-        try await picture(WelcomeView(model: model, shortcut: "⇧⌘2") {}, "welcome-dark", dark: true)
+        try await picture(WelcomeView(model: model, shortcut: "⇧⌘2", icon: icon) {}, "welcome")
+        try await picture(WelcomeView(model: model, shortcut: "⇧⌘2", icon: icon) {}, "welcome-dark", dark: true)
         try await panel("off", dark: true)
         try box.settings.turnOn()
         await until("loading") { model.library.hasLoaded }
