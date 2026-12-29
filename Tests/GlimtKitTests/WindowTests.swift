@@ -34,6 +34,37 @@ final class WindowTests: XCTestCase {
         XCTAssertLessThan(grouped.timeIntervalSince(start), 1)
     }
 
+    /// The settings once froze Glimt: the window and macOS disagreed about its size, until macOS gave up.
+    func testWindowsSettleOnASize() async throws {
+        final class Resizes: NSObject {
+            var count = 0
+            @objc func resized() { count += 1 }
+        }
+        _ = NSApplication.shared
+        let updates = Updates(version: "1.1", own: box.own), updater = FakeUpdater()
+        updates.updater = updater
+        let model = box.model(updates)
+        let views: [(String, AnyView)] = [
+            ("settings", AnyView(SettingsView(model: model, hotKey: HotKey(defaults: box.own)))),
+            ("welcome", AnyView(WelcomeView(model: model, shortcut: "⇧⌘2") {})),
+        ]
+        for (name, view) in views {
+            updates.found(nil)
+            let window = GlassWindow(view), resizes = Resizes()
+            window.isReleasedWhenClosed = false
+            NotificationCenter.default.addObserver(resizes, selector: #selector(Resizes.resized), name: NSWindow.didResizeNotification, object: window)
+            window.center()
+            window.orderFrontRegardless()
+            try await Task.sleep(for: .milliseconds(500))
+            updates.found("1.2") // The button gets another text while the window is open.
+            try await Task.sleep(for: .milliseconds(500))
+            XCTAssertLessThan(resizes.count, 10, name)
+            XCTAssertGreaterThan(window.frame.height, 200, name)
+            NotificationCenter.default.removeObserver(resizes)
+            window.orderOut(nil)
+        }
+    }
+
     func testPicturesOfEveryState() async throws {
         guard ProcessInfo.processInfo.environment["GLIMT_PICTURES"] != nil else { throw XCTSkip("Only for looking") }
         let updates = Updates(version: "1.1", own: box.own), updater = FakeUpdater()

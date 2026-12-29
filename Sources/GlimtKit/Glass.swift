@@ -76,17 +76,30 @@ final class GlassWindow: NSWindow {
         host.sizingOptions = [.preferredContentSize]
         let view = Glass.back(host.view, radius: 16)
         contentView = view
-        setContentSize(host.sizeThatFits(in: CGSize(width: 1000, height: 1000)))
-        // The welcome window has three steps, and they are not equally high.
-        sizing = host.observe(\.preferredContentSize) { [weak self] host, _ in
-            MainActor.assumeIsolated {
-                let size = host.preferredContentSize
-                guard let self, size.height > 0, size != self.frame.size else { return }
-                self.setFrame(NSRect(x: self.frame.midX - size.width / 2, y: self.frame.maxY - size.height, width: size.width, height: size.height), display: true)
-            }
-        }
+        setContentSize(Self.whole(host.sizeThatFits(in: CGSize(width: 1000, height: 1000))))
         self.host = host
+        // The welcome window has three steps, and they are not equally high.
+        sizing = host.observe(\.preferredContentSize) { [weak self] _, _ in
+            // Not at once: macOS is in the middle of laying out the window, and would have to start over.
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.fit() } }
+        }
     }
+
+    /// Once for each size the content asks for. If macOS makes the window another size, that is how it is:
+    /// asking again and again is what once froze Glimt when the settings were opened.
+    private func fit() {
+        guard let host, host.preferredContentSize.height > 0 else { return }
+        let size = Self.whole(host.preferredContentSize)
+        guard size != wanted else { return }
+        wanted = size
+        guard size != frame.size else { return }
+        setFrame(NSRect(x: (frame.midX - size.width / 2).rounded(), y: frame.maxY - size.height, width: size.width, height: size.height), display: true)
+    }
+
+    /// A window can't be half a point high, but text can.
+    private static func whole(_ size: CGSize) -> CGSize { CGSize(width: size.width.rounded(.up), height: size.height.rounded(.up)) }
+
+    private var wanted: CGSize?
     private var host: NSViewController?
 }
 
