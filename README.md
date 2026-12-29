@@ -23,6 +23,7 @@ Set `GLIMT_PICTURES` to a folder when running the tests to get a picture of the 
 ## Landing page
 
 `site/public` is the whole page, as plain files without a build step: `python3 -m http.server --directory site/public`.
+GitHub Pages puts it on [ercadev.github.io/glimt](https://ercadev.github.io/glimt/) when it changes on `main`.
 The screenshots in it are made up, and drawn from `site/pictures`. The map is © OpenStreetMap contributors, so keep that line in
 the picture. The photos are CC0, by [Snufkin](https://stocksnap.io/photo/cinnamon-roll-Z60VG68WD0),
 [Desi Mendoza](https://stocksnap.io/photo/band-singer-2BE6B9D920), [Abdulla Al Muhairi](https://www.flickr.com/photos/57866029@N00/52459692877)
