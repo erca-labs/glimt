@@ -18,6 +18,7 @@ struct GridView: View {
     @ObservedObject var library: Library
     @ObservedObject var index: TextIndex
     @ObservedObject var settings: ScreenshotSettings
+    @ObservedObject var updates: Updates
     @Environment(\.colorScheme) private var scheme
 
     init(model: AppModel) {
@@ -25,6 +26,7 @@ struct GridView: View {
         library = model.library
         index = model.index
         settings = model.settings
+        updates = model.updates
     }
 
     /// As high as what is in it, within reason.
@@ -36,8 +38,17 @@ struct GridView: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .topTrailing) {
-                MenuButton(label: "More", size: CGSize(width: 32, height: 32), tint: fieldTint, menu: { model.appMenu() })
-                    .padding(EdgeInsets(top: 10, leading: 0, bottom: 0, trailing: Wall.side))
+                HStack(spacing: 8) {
+                    if updates.isAvailable, let version = updates.newVersion {
+                        Button { model.checkForUpdates() } label: {
+                            Text("Update").font(.system(size: 13, weight: .semibold)).padding(.horizontal, 14).frame(height: 32)
+                                .contentShape(.capsule).glass(.capsule, tint: fieldTint)
+                        }
+                        .buttonStyle(.plain).help("Glimt \(version) is available")
+                    }
+                    MenuButton(label: "More", size: CGSize(width: 32, height: 32), tint: fieldTint, menu: { model.appMenu() })
+                }
+                .padding(EdgeInsets(top: 10, leading: 0, bottom: 0, trailing: Wall.side))
             }
             .overlay(alignment: .bottom) { if model.hasScreenshots { bottom.padding(.horizontal, 30).padding(.bottom, 16) } }
             .frame(width: Wall.width)

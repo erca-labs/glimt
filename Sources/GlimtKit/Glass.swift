@@ -62,9 +62,14 @@ struct Veil: View {
     var body: some View { Color.white.opacity(scheme == .dark ? 0 : 0.45).ignoresSafeArea() }
 }
 
-/// A window with a title and a close button, on the same glass as the rest.
+/// A window with a title and a close button, on the same glass as the rest. It is as high as its content.
+///
+/// The height comes only from the content, and never from the window. SwiftUI can size a window by itself, but then it adds
+/// the room for the title bar, and that room follows the height of the window. Some contents end up between two half points,
+/// and then both shrink by half a point again and again, until macOS gives up and Glimt no longer hears clicks.
 final class GlassWindow: NSWindow {
-    private var sizing: NSKeyValueObservation?
+    private static let bar = NSWindow.frameRect(forContentRect: .zero, styleMask: [.titled, .closable]).height
+    private var host: NSViewController?
 
     init(_ content: some View) {
         super.init(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
@@ -72,22 +77,26 @@ final class GlassWindow: NSWindow {
         isOpaque = false
         backgroundColor = .clear
         isMovableByWindowBackground = true
-        let host = NSHostingController(rootView: content.background(Veil()))
-        host.sizingOptions = [.preferredContentSize]
-        let view = Glass.back(host.view, radius: 16)
-        contentView = view
-        setContentSize(host.sizeThatFits(in: CGSize(width: 1000, height: 1000)))
-        // The welcome window has three steps, and they are not equally high.
-        sizing = host.observe(\.preferredContentSize) { [weak self] host, _ in
-            MainActor.assumeIsolated {
-                let size = host.preferredContentSize
-                guard let self, size.height > 0, size != self.frame.size else { return }
-                self.setFrame(NSRect(x: self.frame.midX - size.width / 2, y: self.frame.maxY - size.height, width: size.width, height: size.height), display: true)
-            }
+        let measured = content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { [weak self] height in
+            // Not in the middle of laying out the window.
+            DispatchQueue.main.async { self?.fit(height) }
         }
+        let host = NSHostingController(rootView: measured.padding(.top, Self.bar).frame(maxHeight: .infinity, alignment: .top).background(Veil()))
+        host.sizingOptions = []
+        host.safeAreaRegions = []
+        contentView = Glass.back(host.view, radius: 16)
+        // It fills whatever height it gets, so the least it takes is what the content needs.
+        let size = host.sizeThatFits(in: CGSize(width: 1000, height: 0))
+        setContentSize(CGSize(width: size.width.rounded(.up), height: size.height.rounded(.up)))
         self.host = host
     }
-    private var host: NSViewController?
+
+    /// The welcome window has three steps, and they are not equally high. The title stays where it is.
+    private func fit(_ content: CGFloat) {
+        let height = (content + Self.bar).rounded(.up)
+        guard content > 0, height != frame.height else { return }
+        setFrame(NSRect(x: frame.minX, y: frame.maxY - height, width: frame.width, height: height), display: true)
+    }
 }
 
 /// macOS's own glass button can't be told from the glass it is on, so this one has some white in it.

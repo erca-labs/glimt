@@ -3,7 +3,7 @@ import SwiftUI
 
 @MainActor
 public final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    private let model = AppModel(settings: ScreenshotSettings())
+    private let model: AppModel
     private let hotKey = HotKey()
     private lazy var panel = PanelController(model: model)
     private var icon: NSStatusItem!
@@ -11,7 +11,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
     private var welcomeWindow: NSWindow?
     private var iconReset: DispatchWorkItem?
 
-    public override init() { super.init() }
+    public init(updates: Updates) {
+        model = AppModel(settings: ScreenshotSettings(), updates: updates)
+        super.init()
+    }
 
     public func applicationDidFinishLaunching(_ note: Notification) {
         makeMainMenu()
@@ -41,8 +44,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
 
         let openedByLogin = NSAppleEventManager.shared().currentAppleEvent?
             .paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == OSType(keyAELaunchedAsLogInItem)
-        if !UserDefaults.standard.bool(forKey: "welcomed") { showWelcome() }
-        else if !openedByLogin { openPanelWhenIconIsPlaced() }
+        guard UserDefaults.standard.bool(forKey: "welcomed") else { return showWelcome() }
+        model.updates.start()
+        if !openedByLogin { openPanelWhenIconIsPlaced() }
     }
 
     /// Opening Glimt again from Spotlight or Applications, for when the icon is hidden.
@@ -118,7 +122,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
     }
 
     public func windowWillClose(_ note: Notification) {
-        if note.object as? NSWindow === welcomeWindow { UserDefaults.standard.set(true, forKey: "welcomed") }
+        guard note.object as? NSWindow === welcomeWindow else { return }
+        UserDefaults.standard.set(true, forKey: "welcomed")
+        model.updates.start() // Not before the owner has seen that Glimt checks for updates.
     }
 
     /// Never seen, but it is what makes ⌘C, ⌘V, ⌘W and ⌘Q work in the settings.

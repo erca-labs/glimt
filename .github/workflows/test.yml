@@ -37,11 +37,29 @@ jobs:
   test:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
-    runs-on: macos-26 # Only GitHub's own machines: anyone can open a pull request here.
+    # Intel, because GitHub often has no Apple silicon to spare. build.sh --dmg builds for both anyway.
+    # Only GitHub's own machines: anyone can open a pull request here.
+    runs-on: macos-26-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: swift test --parallel
+      - run: swift test --parallel --skip testManyScreenshots
+      - name: Speed, with nothing else running
+        run: swift test --skip-build --filter testManyScreenshots
+      - name: Pictures of the windows
+        continue-on-error: true
+        timeout-minutes: 2
+        run: mkdir pictures && GLIMT_PICTURES="$PWD/pictures" swift test --skip-build --filter testPicturesOfEveryState
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures
+          path: pictures
+          retention-days: 14
       - run: ./build.sh --dmg
+      - name: The app starts, and stays open
+        run: |
+          build/Glimt.app/Contents/MacOS/Glimt &
+          sleep 8
+          kill $!

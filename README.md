@@ -34,8 +34,8 @@ and [Creative Vix](https://stocksnap.io/photo/lake-river-CNC1TP66C1).
 
 ## Release
 
-Set the version in `Resources/Info.plist`, merge that, and push a tag with the same number, like `v1.0`. GitHub then tests it,
-builds the DMG and publishes it.
+Set both versions in `Resources/Info.plist`, say what is new in `CHANGELOG.md`, merge that, and push a tag with the same number,
+like `v1.1`. GitHub then tests it and builds the DMG. When the owner approves, it is signed and published, and Glimt finds it.
 
 ## Remove
 

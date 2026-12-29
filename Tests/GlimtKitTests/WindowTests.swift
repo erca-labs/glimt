@@ -5,6 +5,7 @@ import XCTest
 @MainActor
 final class WindowTests: XCTestCase {
     var box: Sandbox!
+    let icon = NSImage(systemSymbolName: "eye.square.fill", accessibilityDescription: nil)!
     override func setUp() async throws { box = try Sandbox() }
     override func tearDown() async throws { box.cleanUp() }
 
@@ -34,9 +35,59 @@ final class WindowTests: XCTestCase {
         XCTAssertLessThan(grouped.timeIntervalSince(start), 1)
     }
 
+    /// The settings once froze Glimt: SwiftUI and macOS shrank the window by half a point again and again, until macOS gave up.
+    /// It then throws an exception, which fails the test or ends it.
+    func testWindowsSettleOnASize() async throws {
+        final class Resizes: NSObject {
+            var count = 0
+            @objc func resized() { count += 1 }
+        }
+        _ = NSApplication.shared
+        let updates = Updates(version: "1.1", own: box.own), updater = FakeUpdater()
+        updates.updater = updater
+        let model = box.model(updates)
+        let views: [(String, AnyView)] = [
+            ("settings", AnyView(SettingsView(model: model, hotKey: HotKey(defaults: box.own)))),
+            ("welcome", AnyView(WelcomeView(model: model, shortcut: "⇧⌘2", icon: icon) {})),
+        ]
+        for (name, view) in views {
+            updates.found(nil)
+            let window = GlassWindow(view), resizes = Resizes()
+            window.isReleasedWhenClosed = false
+            window.center()
+            let top = window.frame.maxY
+            NotificationCenter.default.addObserver(resizes, selector: #selector(Resizes.resized), name: NSWindow.didResizeNotification, object: window)
+            defer { NotificationCenter.default.removeObserver(resizes) }
+            func check(_ when: String) async throws {
+                try await Task.sleep(for: .milliseconds(400))
+                let content = NSHostingController(rootView: view).sizeThatFits(in: CGSize(width: 1000, height: 1000)).height
+                let bar = window.frame.height - window.contentLayoutRect.height
+                XCTAssertEqual(window.frame.height, content + bar, accuracy: 1.5, "\(name), \(when): as high as its content")
+                XCTAssertEqual(window.frame.maxY, top, "\(name), \(when): the title stays where it is")
+            }
+            window.orderFrontRegardless()
+            try await check("opened")
+            updates.found("1.2") // The button gets another text while the window is open.
+            try await check("with an update")
+            window.close()
+            window.orderFrontRegardless()
+            try await check("opened again")
+            let before = window.frame.height
+            if name == "welcome" {
+                try box.settings.turnOn()
+                try await check("next step")
+                XCTAssertLessThan(window.frame.height, before - 50, "The next step is lower")
+            }
+            XCTAssertLessThan(resizes.count, 5, name)
+            window.close()
+        }
+    }
+
     func testPicturesOfEveryState() async throws {
         guard ProcessInfo.processInfo.environment["GLIMT_PICTURES"] != nil else { throw XCTSkip("Only for looking") }
-        let model = box.model()
+        let updates = Updates(version: "1.1", own: box.own), updater = FakeUpdater()
+        updates.updater = updater
+        let model = box.model(updates)
         func picture(_ view: some View, _ name: String, dark: Bool = false) async throws {
             let window = GlassWindow(view)
             window.isReleasedWhenClosed = false
@@ -54,14 +105,20 @@ final class WindowTests: XCTestCase {
             try await look(at: panel, name)
             panel.orderOut(nil)
         }
-        try await picture(WelcomeView(model: model, shortcut: "⇧⌘2") {}, "welcome")
-        try await picture(WelcomeView(model: model, shortcut: "⇧⌘2") {}, "welcome-dark", dark: true)
+        try await picture(WelcomeView(model: model, shortcut: "⇧⌘2", icon: icon) {}, "welcome")
+        try await picture(WelcomeView(model: model, shortcut: "⇧⌘2", icon: icon) {}, "welcome-dark", dark: true)
         try await panel("off", dark: true)
         try box.settings.turnOn()
         await until("loading") { model.library.hasLoaded }
         try await panel("empty")
         try await picture(SettingsView(model: model, hotKey: HotKey(defaults: box.own)), "settings")
         try await picture(SettingsView(model: model, hotKey: HotKey(defaults: box.own)), "settings-dark", dark: true)
+        updates.found("1.2")
+        try await picture(SettingsView(model: model, hotKey: HotKey(defaults: box.own)), "settings-update")
+        for at in 0..<9 { try box.capture("\(at).png", drawing: at, size: CGSize(width: 1200, height: 750), age: Double(at) * 4000) }
+        await until("shots") { model.wall.items.count == 9 }
+        try await panel("update")
+        try await panel("update-dark", dark: true)
         try FileManager.default.removeItem(at: box.folder)
         await until("missing") { model.library.folderIsMissing }
         try await panel("missing")

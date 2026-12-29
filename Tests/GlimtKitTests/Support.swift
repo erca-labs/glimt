@@ -18,8 +18,8 @@ final class Sandbox {
         try FileManager.default.createDirectory(at: root.appendingPathComponent("Desktop"), withIntermediateDirectories: true)
     }
 
-    func model() -> AppModel {
-        AppModel(settings: settings, places: .init(support: root.appendingPathComponent("Support"), desktop: root.appendingPathComponent("Desktop")), board: board)
+    func model(_ updates: Updates? = nil) -> AppModel {
+        AppModel(settings: settings, updates: updates ?? Updates(version: "1.1", own: own), places: .init(support: root.appendingPathComponent("Support"), desktop: root.appendingPathComponent("Desktop")), board: board)
     }
 
     func cleanUp() {
