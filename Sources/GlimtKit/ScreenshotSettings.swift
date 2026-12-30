@@ -11,6 +11,7 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
     /// While Glimt is on. macOS saves a screenshot only when its thumbnail has gone, so showing it makes everything later.
     @Published public private(set) var hidesThumbnail: Bool
     @Published public var copiesNew: Bool { didSet { own.set(copiesNew, forKey: "copiesNew") } }
+    @Published var cleanUp: CleanUp { didSet { own.set(try? JSONEncoder().encode(cleanUp), forKey: "cleanUp") } }
 
     private nonisolated static let keys = [("location", "previousLocation"), ("show-thumbnail", "previousShowThumbnail")]
 
@@ -24,6 +25,7 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
         isOn = own.bool(forKey: "isOn")
         hidesThumbnail = own.object(forKey: "hidesThumbnail") as? Bool ?? true
         copiesNew = own.object(forKey: "copiesNew") as? Bool ?? true
+        cleanUp = own.data(forKey: "cleanUp").flatMap { try? JSONDecoder().decode(CleanUp.self, from: $0) } ?? CleanUp()
         super.init()
         thumbnailChanged() // It may have been changed while Glimt wasn't running.
         // Also notices when these are changed in macOS's ⇧⌘5 options.

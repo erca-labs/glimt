@@ -7,6 +7,8 @@ public struct Shot: Identifiable, Hashable, Sendable {
     /// Stays the same when the file is renamed, and changes when its content does.
     public let key: String
     let inode: UInt64
+    /// What it takes on the disk.
+    let bytes: Int64
 
     public var id: String { url.path }
     public var isRecording: Bool { ["mov", "mp4"].contains(url.pathExtension.lowercased()) }
@@ -19,8 +21,20 @@ public struct Shot: Identifiable, Hashable, Sendable {
         guard lstat(url.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return nil }
         self.url = url
         inode = info.st_ino
+        bytes = Int64(info.st_blocks) * 512
         created = Date(timeIntervalSince1970: Double(info.st_birthtimespec.tv_sec) + Double(info.st_birthtimespec.tv_nsec) / 1e9)
         key = "\(info.st_ino)-\(info.st_mtimespec.tv_sec)-\(info.st_size)"
+    }
+
+    /// When it was put in the folder. Some disks don't know. Asked of a new URL, because an old one remembers its first answer.
+    var added: Date? {
+        try? URL(fileURLWithPath: url.path).resourceValues(forKeys: [.addedToDirectoryDateKey]).addedToDirectoryDate
+    }
+
+    /// The same file with the same content is still there.
+    var isUnchanged: Bool {
+        guard let now = Shot(url) else { return false }
+        return now.key == key && now.created == created
     }
 
     /// macOS tags what it captures, whatever language the file name is in.

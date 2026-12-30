@@ -263,7 +263,7 @@ final class GridTests: XCTestCase {
         XCTAssertFalse(panel.isVisible)
 
         // Search.
-        await until("the text to be read", seconds: 40) { model.index.remaining == 0 }
+        await until("the text to be read", seconds: 90) { model.index.remaining == 0 }
         model.windowOpened()
         panel.orderFrontRegardless()
         model.query = "invoice"

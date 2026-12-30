@@ -8,10 +8,12 @@ public final class Library: ObservableObject {
     /// macOS or the owner has said no to reading the folder.
     @Published public private(set) var folderIsBlocked = false
     @Published public private(set) var hasLoaded = false
+    /// What is in the folder is known.
+    var isReadable: Bool { hasLoaded && !folderIsMissing && !folderIsBlocked }
     /// A screenshot or recording that macOS just saved.
     public var onCapture: (Shot) -> Void = { _ in }
 
-    private var folder: URL?
+    private(set) var folder: URL?
     private var onlyCaptures = false
     private var source: DispatchSourceFileSystemObject?
     private var known: (inodes: Set<UInt64>, names: Set<String>)?
