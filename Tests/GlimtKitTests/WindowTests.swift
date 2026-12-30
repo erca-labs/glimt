@@ -37,7 +37,7 @@ final class WindowTests: XCTestCase {
         let start = Date(), sizes = shots.map(Shapes.read)
         XCTAssertEqual(sizes.last, CGSize(width: 800, height: 500))
         print("MANY: list \(list) s, group \(group) s, place \(place) s, sizes \(Date().timeIntervalSince(start)) s")
-        // Twice what a slow Mac at GitHub needs, and four times what a quick one does.
+        // GitHub's slowest Macs have needed 0.36 and 1.21 s, and quick ones 0.13 and 0.5 s.
         XCTAssertLessThan(place, 0.6)
         XCTAssertLessThan(list + group, 2)
     }
