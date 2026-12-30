@@ -37,8 +37,9 @@ final class WindowTests: XCTestCase {
         let start = Date(), sizes = shots.map(Shapes.read)
         XCTAssertEqual(sizes.last, CGSize(width: 800, height: 500))
         print("MANY: list \(list) s, group \(group) s, place \(place) s, sizes \(Date().timeIntervalSince(start)) s")
-        XCTAssertLessThan(place, 0.3)
-        XCTAssertLessThan(list + group, 1)
+        // Twice what a slow Mac at GitHub needs, and four times what a quick one does.
+        XCTAssertLessThan(place, 0.6)
+        XCTAssertLessThan(list + group, 2)
     }
 
     /// The settings once froze Glimt: SwiftUI and macOS shrank the window by half a point again and again, until macOS gave up.
