@@ -1,10 +1,9 @@
-# Puts site/public online as it is, when it changes on main.
+# Puts site/public online as it is. It goes out with each version (release.yml), so that it never tells about what can't be
+# downloaded yet. To correct something in between, press "Run workflow". That puts out all that is on main.
 name: Landing page
 
 on:
-  push:
-    branches: [main]
-    paths: ['site/public/**', .github/workflows/pages.yml]
+  workflow_call:
   workflow_dispatch:
 
 permissions: {}

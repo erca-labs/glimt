@@ -26,7 +26,8 @@ Set `GLIMT_PICTURES` to a folder when running the tests to get a picture of the 
 
 `site/public` is the whole page, as plain files without a build step: `python3 -m http.server --directory site/public`.
 `site/pictures/share.mjs` draws the picture above and the one for shared links from the page itself.
-GitHub Pages puts it on [ercadev.github.io/glimt](https://ercadev.github.io/glimt/) when it changes on `main`.
+It goes to [ercadev.github.io/glimt](https://ercadev.github.io/glimt/) with each version. To correct it in between, run
+["Landing page"](https://github.com/ercadev/glimt/actions/workflows/pages.yml) by hand, which puts out all that is on `main`.
 The screenshots in it are made up, and drawn from `site/pictures`. The map is © OpenStreetMap contributors, so keep that line in
 the picture. The photos are CC0, by [Snufkin](https://stocksnap.io/photo/cinnamon-roll-Z60VG68WD0),
 [Desi Mendoza](https://stocksnap.io/photo/band-singer-2BE6B9D920), [Abdulla Al Muhairi](https://www.flickr.com/photos/57866029@N00/52459692877)
@@ -34,8 +35,15 @@ and [Creative Vix](https://stocksnap.io/photo/lake-river-CNC1TP66C1).
 
 ## Release
 
-Set both versions in `Resources/Info.plist`, say what is new in `CHANGELOG.md`, merge that, and push a tag with the same number,
-like `v1.1`. GitHub then tests it and builds the DMG. When the owner approves, it is signed and published, and Glimt finds it.
+Anything can be merged at any time, and nothing goes out by that. Say what is new under "Next" in `CHANGELOG.md`.
+
+1. When there is something people would notice, make a pull request that sets both versions in `Resources/Info.plist` and
+   changes "Next" to the same number. New features make 1.2 into 1.3, and only corrections make it 1.2.1.
+2. Merge it. GitHub tests and builds it, and waits.
+3. Download "release" from [that run](https://github.com/ercadev/glimt/actions/workflows/release.yml), and try the app in it.
+4. Approve. The app is signed and published, Glimt finds it, and the landing page goes online.
+
+If it wasn't good, reject it. Merge what corrects it, and a new build with the same number waits. Only the newest can be published.
 
 ## Remove
 
