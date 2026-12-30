@@ -15,7 +15,7 @@
 	<key>LSMinimumSystemVersion</key><string>14.0</string>
 	<key>LSUIElement</key><true/>
 	<key>NSDesktopFolderUsageDescription</key><string>Glimt moves the screenshots on the Desktop to Pictures › Screenshots.</string>
-	<key>SUFeedURL</key><string>https://github.com/ercadev/glimt/releases/latest/download/appcast.xml</string>
+	<key>SUFeedURL</key><string>https://github.com/erca-labs/glimt/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key><string>w+iszWtbSnttW8hh3Z2OqUJrc4ojvIS4M+TlJTrr9mY=</string>
 	<key>SUEnableAutomaticChecks</key><true/>
 	<key>SUAllowsAutomaticUpdates</key><false/>
