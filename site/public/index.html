@@ -10,8 +10,8 @@
 <meta property="og:site_name" content="Glimt">
 <meta property="og:title" content="Where did that screenshot go?">
 <meta property="og:description" content="Glimt keeps every screenshot in your Mac's menu bar, ready to paste and easy to find. Free and open source.">
-<meta property="og:url" content="https://ercadev.github.io/glimt/">
-<meta property="og:image" content="https://ercadev.github.io/glimt/images/share.jpg">
+<meta property="og:url" content="https://erca-labs.github.io/glimt/">
+<meta property="og:image" content="https://erca-labs.github.io/glimt/images/share.jpg">
 <meta property="og:image:width" content="1800">
 <meta property="og:image:height" content="945">
 <meta property="og:image:alt" content="Glimt's window under the menu bar of a Mac, with screenshots of a train ticket, a chat and a chart">
@@ -34,12 +34,12 @@
 <header class="wrap">
   <div class="top">
     <span class="wordmark" translate="no"><svg class="blinks" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3H18.5A2.5 2.5 0 0 1 21 5.5V9.9Q12 3 3 9.9V5.5A2.5 2.5 0 0 1 5.5 3Z"/><path d="M3 14.1Q12 21 21 14.1V18.5A2.5 2.5 0 0 1 18.5 21H5.5A2.5 2.5 0 0 1 3 18.5Z"/><path class="pupil" fill-rule="evenodd" d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7ZM13.2 9.6a1.2 1.2 0 1 1 0 2.4a1.2 1.2 0 0 1 0-2.4Z"/></svg>Glimt</span>
-    <nav><a href="#how">How it works</a><a href="https://github.com/ercadev/glimt">Source code</a></nav>
+    <nav><a href="#how">How it works</a><a href="https://github.com/erca-labs/glimt">Source code</a></nav>
   </div>
   <div class="intro">
     <h1>Where did that screenshot go?</h1>
     <p>It’s in your menu bar, with all the others. Glimt keeps every screenshot you take, ready to paste and easy to find.</p>
-    <a class="button" href="https://github.com/ercadev/glimt/releases/latest/download/Glimt.dmg">Download for Mac</a>
+    <a class="button" href="https://github.com/erca-labs/glimt/releases/latest/download/Glimt.dmg">Download for Mac</a>
     <small>Free and open source. Your screenshots never leave your Mac.</small>
   </div>
 </header>
@@ -151,7 +151,7 @@
           <li>A <code>DispatchSource</code> listens for file events on the folder, so nothing has to keep looking.</li>
           <li>Glimt waits until the file is complete and has macOS’s own tag, <code>kMDItemIs<wbr>ScreenCapture</code>. Then the picture goes on the clipboard as a PNG.</li>
         </ul>
-        <a class="source" href="https://github.com/ercadev/glimt/blob/main/Sources/GlimtKit/Library.swift">Read Library.swift</a>
+        <a class="source" href="https://github.com/erca-labs/glimt/blob/main/Sources/GlimtKit/Library.swift">Read Library.swift</a>
       </details>
     </article>
     <article>
@@ -169,7 +169,7 @@
           <li>It’s stored with SQLite in <code>~/Library/<wbr>Application Support/<wbr>Glimt/<wbr>text.sqlite</code>. The key is the file’s inode, date and size, so a renamed file isn’t read again.</li>
           <li>The search runs in memory. Every word you type has to be in the text.</li>
         </ul>
-        <a class="source" href="https://github.com/ercadev/glimt/blob/main/Sources/GlimtKit/TextIndex.swift">Read TextIndex.swift</a>
+        <a class="source" href="https://github.com/erca-labs/glimt/blob/main/Sources/GlimtKit/TextIndex.swift">Read TextIndex.swift</a>
       </details>
     </article>
   </section>
@@ -178,8 +178,8 @@
     <h2>Your screenshots never leave your Mac</h2>
     <p>The words in them are read on your Mac. There is no account, no cloud and no tracking.</p>
     <p>Glimt goes online for one thing: <b>updates</b>. Once a day it asks GitHub for the newest version. GitHub sees your IP address, as when you open a web page, and nothing else about you. You can turn it off.</p>
-    <p>It’s free, and all of it is open source, so you can check for yourself. <a href="https://github.com/ercadev/glimt/blob/main/SECURITY.md#what-glimt-does-online">See exactly what it does online</a>.</p>
-    <a class="button quiet" href="https://github.com/ercadev/glimt">Read the code</a>
+    <p>It’s free, and all of it is open source, so you can check for yourself. <a href="https://github.com/erca-labs/glimt/blob/main/SECURITY.md#what-glimt-does-online">See exactly what it does online</a>.</p>
+    <a class="button quiet" href="https://github.com/erca-labs/glimt">Read the code</a>
   </section>
 
   <section class="know">
@@ -198,7 +198,7 @@
 
   <section class="get">
     <h2>Get Glimt</h2>
-    <a class="button" href="https://github.com/ercadev/glimt/releases/latest/download/Glimt.dmg">Download for Mac</a>
+    <a class="button" href="https://github.com/erca-labs/glimt/releases/latest/download/Glimt.dmg">Download for Mac</a>
     <small>Free. For macOS 14 or newer.</small>
     <details>
       <summary>If your Mac says it can’t verify the app</summary>

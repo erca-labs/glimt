@@ -16,14 +16,14 @@ cat > build/appcast.xml <<XML
     <title>Glimt</title>
     <item>
       <title>Glimt $version</title>
-      <link>https://github.com/ercadev/glimt/releases/tag/v$version</link>
+      <link>https://github.com/erca-labs/glimt/releases/tag/v$version</link>
       <sparkle:version>$(value CFBundleVersion)</sparkle:version>
       <sparkle:shortVersionString>$version</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>$(value LSMinimumSystemVersion)</sparkle:minimumSystemVersion>
       <description sparkle:format="markdown"><![CDATA[
 $(cat build/notes.md)
 ]]></description>
-      <enclosure url="https://github.com/ercadev/glimt/releases/download/v$version/Glimt.dmg" sparkle:edSignature="SIGNATURE" length="LENGTH" type="application/octet-stream"/>
+      <enclosure url="https://github.com/erca-labs/glimt/releases/download/v$version/Glimt.dmg" sparkle:edSignature="SIGNATURE" length="LENGTH" type="application/octet-stream"/>
     </item>
   </channel>
 </rss>
