@@ -1,6 +1,6 @@
 # What is new
 
-The part for a version is shown on GitHub, and in Glimt before it is installed.
+The part for a version is shown on GitHub, and in Glimt before it is installed. What isn't released yet is under "Next".
 
 ## 1.2
 

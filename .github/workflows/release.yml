@@ -1,14 +1,47 @@
-# Push a tag like v1.1 to publish that version. The version is set in Resources/Info.plist, and what is new in CHANGELOG.md.
+# Publishes a new version when its number in Resources/Info.plist is merged. Everything else can be merged at any time.
+# It is built and tested, and waits for the owner to try it and approve. Then the app, the tag and the landing page go out together.
 name: Release
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
 
 permissions: {}
 
+# If something more is merged while a version waits, it is built again with that in it.
+concurrency:
+  group: release
+  cancel-in-progress: true
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      number: ${{ steps.look.outputs.number }}
+      isNew: ${{ steps.look.outputs.isNew }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: look
+        name: Is there a new version?
+        run: |
+          value() { sed -n "s|.*<key>$1</key><string>\(.*\)</string>.*|\1|p" Resources/Info.plist; }
+          number=$(value CFBundleShortVersionString)
+          [[ "$number" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "::error::Info.plist has no version that can be used: $number"; exit 1; }
+          tag=$(git ls-remote --tags origin "refs/tags/v$number")
+          if [ -n "$tag" ]; then isNew=false; else isNew=true; fi
+          printf 'number=%s\nisNew=%s\n' "$number" "$isNew" | tee -a "$GITHUB_OUTPUT"
+          [ $isNew = true ] || exit 0
+          [ "$(value CFBundleVersion)" = "$number" ] || { echo "::error::CFBundleVersion isn't $number"; exit 1; }
+          grep -qxF "## $number" CHANGELOG.md || { echo "::error::CHANGELOG.md says nothing about $number"; exit 1; }
+
   build:
+    needs: version
+    if: needs.version.outputs.isNew == 'true'
     runs-on: macos-26
     timeout-minutes: 20
     permissions:
@@ -16,17 +49,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: The tag is the app's version, and is on main
-        run: |
-          value() { /usr/libexec/PlistBuddy -c "Print :$1" Resources/Info.plist; }
-          for key in CFBundleShortVersionString CFBundleVersion; do
-            [ "$GITHUB_REF_NAME" = "v$(value $key)" ] || { echo "::error::The tag is $GITHUB_REF_NAME, but $key is $(value $key)"; exit 1; }
-          done
-          git merge-base --is-ancestor HEAD origin/main || { echo "::error::The tag is not on main"; exit 1; }
-          value SUPublicEDKey > public-key || { echo "::error::Info.plist has no SUPublicEDKey, so this version couldn't be updated"; exit 1; }
-      - run: swift test --parallel
+      - run: |
+          /usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' Resources/Info.plist > public-key ||
+            { echo "::error::Info.plist has no SUPublicEDKey, so this version couldn't be updated"; exit 1; }
+      - run: swift test --parallel --skip testManyScreenshots
+      - name: Speed, with nothing else running
+        run: swift test --skip-build --filter testManyScreenshots
       - run: ./build.sh --dmg
       - run: ./appcast.sh && mv public-key build/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -38,16 +67,33 @@ jobs:
             build/notes.md
             build/public-key
           if-no-files-found: error
+      - name: Say what to try
+        env:
+          NUMBER: ${{ needs.version.outputs.number }}
+        run: |
+          { echo "## Glimt $NUMBER is waiting for you"
+            echo "Download **release** below and try the app in Glimt.dmg. Approve to publish exactly that."
+            echo
+            cat build/notes.md; } >> "$GITHUB_STEP_SUMMARY"
 
   # The only job that has the key and may write, and it runs none of the code above.
   publish:
-    needs: build
+    needs: [version, build]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: release # Waits for the owner's approval.
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NUMBER: ${{ needs.version.outputs.number }}
     steps:
+      - name: Nothing has been merged since it was built
+        run: |
+          # An older build could be approved by mistake, and GitHub may refuse to make a tag for it.
+          newest=$(gh api "repos/$GH_REPO/commits/main" -q .sha)
+          [ "$newest" = "$GITHUB_SHA" ] || { echo "::error::Something has been merged since. Approve the newest build instead."; exit 1; }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release
@@ -63,7 +109,12 @@ jobs:
           signature=$(openssl pkeyutl -sign -rawin -keyform DER -inkey key.der -in Glimt.dmg | base64 -w0)
           rm key.der
           sed -i "s|SIGNATURE|$signature|; s|LENGTH|$(stat -c %s Glimt.dmg)|" appcast.xml
-      - run: gh release create "$GITHUB_REF_NAME" Glimt.dmg appcast.xml --verify-tag --notes-file notes.md --title "Glimt ${GITHUB_REF_NAME#v}"
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+      - run: gh release create "v$NUMBER" Glimt.dmg appcast.xml --target "$GITHUB_SHA" --notes-file notes.md --title "Glimt $NUMBER"
+
+  page:
+    needs: publish
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
