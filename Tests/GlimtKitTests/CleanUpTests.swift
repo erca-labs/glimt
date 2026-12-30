@@ -118,6 +118,20 @@ final class CleanUpTests: XCTestCase {
         XCTAssertEqual(try names(box.folder).count, 6)
     }
 
+    func testUndoInTheMiddleIsNotForALaterOne() async throws {
+        for at in 0..<6 { try box.capture("Old \(at).png", age: 200 * day) }
+        try box.capture("New.png", age: day)
+        let model = model(), move = model.toTrash
+        model.toTrash = { url in Thread.sleep(forTimeInterval: 0.3); return try move(url) }
+        await until("loading") { model.library.shots.count == 7 }
+        model.choose(CleanUp(months: 3))
+        await until("the first to go") { (try? self.names(self.trash).count) ?? 0 > 0 }
+        model.undoTrash()
+        model.trash(try XCTUnwrap(model.library.shots.first { $0.url.lastPathComponent == "New.png" }))
+        await until("the old ones to be back") { (try? self.names(self.box.folder).count) == 6 && (try? self.names(self.trash)) == ["New.png"] }
+        XCTAssertEqual(model.trashed.map(\.count), [1])
+    }
+
     func testUndoCanBeTriedAgain() async throws {
         for at in 0..<2 { try box.capture("Old \(at).png", age: 200 * day) }
         let model = model()

@@ -273,7 +273,8 @@ public final class AppModel: ObservableObject {
                 let moved = await moveToTrash(old) { !undoesBatch }
                 let undoes = undoesBatch
                 (cleaning, batch, undoesBatch) = (nil, nil, false)
-                if !moved.isEmpty { trashed.insert(moved, at: min(place, trashed.count)) }
+                // Before what the owner has moved there since. But last if ⌘Z was for this, because that takes the last.
+                if !moved.isEmpty { trashed.insert(moved, at: undoes ? trashed.count : min(place, trashed.count)) }
                 if undoes {
                     settings.cleanUp = before // Or the rest would go by themselves later.
                     if !moved.isEmpty { undoTrash() }
