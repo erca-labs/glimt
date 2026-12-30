@@ -43,7 +43,7 @@ Anything can be merged at any time, and nothing goes out by that. Say what is ne
 3. Download "release" from [that run](https://github.com/ercadev/glimt/actions/workflows/release.yml), and try the app in it.
 4. Approve. The app is signed and published, Glimt finds it, and the landing page goes online.
 
-If it wasn't good, don't approve. Merge what corrects it, and a new build with the same number waits instead.
+If it wasn't good, reject it. Merge what corrects it, and a new build with the same number waits. Only the newest can be published.
 
 ## Remove
 

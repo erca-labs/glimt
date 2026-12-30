@@ -37,10 +37,7 @@ jobs:
   build:
     needs: version
     if: needs.version.outputs.isNew == 'true'
-    # If something more is merged, it is built again with that in it. Only this job is stopped: what is being published isn't.
-    concurrency:
-      group: release-build
-      cancel-in-progress: true
+    # If something more is merged, that is built too. No run stops another, and only the newest can be published.
     runs-on: macos-26
     timeout-minutes: 20
     permissions:
