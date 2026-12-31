@@ -33,7 +33,7 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
         copiesNew = own.object(forKey: "copiesNew") as? Bool ?? true
         cleanUp = own.data(forKey: "cleanUp").flatMap { try? JSONDecoder().decode(CleanUp.self, from: $0) } ?? CleanUp()
         super.init()
-        if isOn { savePreviousLocationLastIfNeeded() }
+        if isOn { migrateLegacyInstallIfNeeded() }
         thumbnailChanged() // It may have been changed while Glimt wasn't running.
         // Also notices when these are changed in macOS's ⇧⌘5 options.
         for key in Self.observedKeys { systemDefaults.addObserver(self, forKeyPath: key, context: nil) }
@@ -86,8 +86,8 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
     /// Whether macOS is set to save screenshots in Glimt's own folder.
     public var savesInOwnFolder: Bool {
         guard let path = system.string(forKey: "location"), !path.isEmpty else { return false }
-        return URL(fileURLWithPath: (path as NSString).expandingTildeInPath, isDirectory: true).standardizedFileURL
-            == ownFolder.standardizedFileURL
+        return URL(fileURLWithPath: (path as NSString).expandingTildeInPath, isDirectory: true).standardizedFileURL.path
+            == ownFolder.standardizedFileURL.path
     }
 
     public func turnOn() throws {
@@ -126,6 +126,16 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
         own.set(false, forKey: "isOn")
         applySettings()
         isOn = false
+    }
+
+    private func migrateLegacyInstallIfNeeded() {
+        guard !own.bool(forKey: Self.savedLocationLastKey) else { return }
+        savePreviousLocationLastIfNeeded()
+        // An older version may already have written `location` without reloading SystemUIServer or updating `location-last`.
+        if savesInOwnFolder {
+            system.set(ownFolder.path, forKey: "location-last")
+            applySettings()
+        }
     }
 
     private func savePreviousLocationLastIfNeeded() {

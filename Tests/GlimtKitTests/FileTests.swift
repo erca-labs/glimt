@@ -55,23 +55,29 @@ final class FileTests: XCTestCase {
         // Simulate upgrading from an older version where isOn was true without backing up location-last.
         box.own.set(true, forKey: "isOn")
         box.own.set("~/Before", forKey: "previousLocation")
-        box.system.set(box.folder.path, forKey: "location")
         box.system.set("~/LegacyLast", forKey: "location-last")
 
-        let upgraded = ScreenshotSettings(system: box.system, own: box.own, ownFolder: box.folder)
-        XCTAssertTrue(upgraded.isOn)
-        try upgraded.useOwnFolder()
-        XCTAssertEqual(box.system.string(forKey: "location-last"), box.folder.path)
-
-        upgraded.turnOff()
+        var applied = 0
+        let missingFolder = box.root.appendingPathComponent("NotCreatedYet")
+        box.system.set(missingFolder.path, forKey: "location")
+        let missingCheck = ScreenshotSettings(system: box.system, own: box.own, ownFolder: missingFolder) { applied += 1 }
+        XCTAssertTrue(missingCheck.savesInOwnFolder, "Directory URL hints should not break path equality")
+        XCTAssertEqual(applied, 1, "One-time migration applies when location already matches ownFolder")
+        XCTAssertEqual(box.system.string(forKey: "location-last"), missingFolder.path)
+        let secondLaunch = ScreenshotSettings(system: box.system, own: box.own, ownFolder: missingFolder) { applied += 1 }
+        XCTAssertTrue(secondLaunch.isOn)
+        XCTAssertEqual(applied, 1, "Migration only runs once")
+        try secondLaunch.useOwnFolder()
+        XCTAssertEqual(applied, 2)
+        secondLaunch.turnOff()
         XCTAssertEqual(box.system.string(forKey: "location"), "~/Before")
         XCTAssertEqual(box.system.string(forKey: "location-last"), "~/LegacyLast")
 
         // A freshly enabled install where location-last was originally unset still removes it on turnOff after restart.
         box.system.removeObject(forKey: "location-last")
-        try upgraded.turnOn()
-        XCTAssertEqual(box.system.string(forKey: "location-last"), box.folder.path)
-        let restarted = ScreenshotSettings(system: box.system, own: box.own, ownFolder: box.folder)
+        try secondLaunch.turnOn()
+        XCTAssertEqual(box.system.string(forKey: "location-last"), missingFolder.path)
+        let restarted = ScreenshotSettings(system: box.system, own: box.own, ownFolder: missingFolder)
         restarted.turnOff()
         XCTAssertNil(box.system.object(forKey: "location-last"))
     }
