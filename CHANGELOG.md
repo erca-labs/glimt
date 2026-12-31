@@ -2,6 +2,11 @@
 
 The part for a version is shown on GitHub, and in Glimt before it is installed. What isn't released yet is under "Next".
 
+## 1.2.1
+
+- Fixes a problem where screenshots could keep saving to the Desktop after turning on **Save screenshots in Pictures › Screenshots**.
+- When macOS is saving somewhere else while Glimt is on, the settings now say so and offer a button to switch back to Pictures › Screenshots.
+
 ## 1.2
 
 - The settings show how much space your screenshots take.
