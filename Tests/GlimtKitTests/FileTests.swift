@@ -37,7 +37,7 @@ final class FileTests: XCTestCase {
         box.system.set(box.folder.path, forKey: "location-last")
 
         var applied = 0
-        let settings = ScreenshotSettings(system: box.system, own: box.own, ownFolder: box.folder) { applied += 1 }
+        let settings = ScreenshotSettings(system: box.system, own: box.own, ownFolder: box.folder, isMacOS27OrNewer: true) { applied += 1 }
         XCTAssertEqual(applied, 1)
         XCTAssertEqual(box.system.string(forKey: "location-screenshot"), box.folder.path)
         XCTAssertEqual(box.system.string(forKey: "location-screenrecording"), box.folder.path)
@@ -69,9 +69,33 @@ final class FileTests: XCTestCase {
         XCTAssertEqual(box.system.string(forKey: "location-screenrecording"), "~/RecElsewhere")
     }
 
+    func testSplitMigrationPreservesUserChoicesAndPreviousLocation() throws {
+        // User picked a custom screenshot folder in ⇧⌘5 and worked around recordings by pointing at ownFolder.
+        box.own.set(true, forKey: "isOn")
+        box.own.set(true, forKey: "hasSavedPreviousLocationLast")
+        box.own.set("~/Before", forKey: "previousLocation")
+        box.system.set("file", forKey: "target-screenshot")
+        box.system.set("file", forKey: "target-screenrecording")
+        box.system.set(box.folder.path, forKey: "location")
+        box.system.set("~/Work", forKey: "location-screenshot")
+        box.system.set(box.folder.path, forKey: "location-screenrecording")
+
+        var applied = 0
+        let migrated = ScreenshotSettings(system: box.system, own: box.own, ownFolder: box.folder, isMacOS27OrNewer: true) { applied += 1 }
+        XCTAssertEqual(applied, 1)
+        XCTAssertEqual(box.system.string(forKey: "location-screenshot"), "~/Work", "Do not overwrite user-selected split location")
+        XCTAssertEqual(box.system.string(forKey: "location-last"), box.folder.path)
+        XCTAssertFalse(migrated.savesInOwnFolder)
+
+        migrated.turnOff()
+        XCTAssertEqual(box.system.string(forKey: "location"), "~/Before")
+        XCTAssertEqual(box.system.string(forKey: "location-screenshot"), "~/Work")
+        XCTAssertEqual(box.system.string(forKey: "location-screenrecording"), "~/Before", "Use previousLocation instead of backing up ownFolder")
+    }
+
     func testSettingsAreAppliedAndCanRepairLocation() throws {
         var applied = 0
-        let settings = ScreenshotSettings(system: box.system, own: box.own, ownFolder: box.folder) { applied += 1 }
+        let settings = ScreenshotSettings(system: box.system, own: box.own, ownFolder: box.folder, isMacOS27OrNewer: false) { applied += 1 }
         try settings.turnOn()
         XCTAssertEqual(applied, 1)
         XCTAssertTrue(settings.savesInOwnFolder)
@@ -105,11 +129,11 @@ final class FileTests: XCTestCase {
         var applied = 0
         let missingFolder = box.root.appendingPathComponent("NotCreatedYet")
         box.system.set(missingFolder.path, forKey: "location")
-        let missingCheck = ScreenshotSettings(system: box.system, own: box.own, ownFolder: missingFolder) { applied += 1 }
+        let missingCheck = ScreenshotSettings(system: box.system, own: box.own, ownFolder: missingFolder, isMacOS27OrNewer: false) { applied += 1 }
         XCTAssertTrue(missingCheck.savesInOwnFolder, "Directory URL hints should not break path equality")
         XCTAssertEqual(applied, 1, "One-time migration applies when location already matches ownFolder")
         XCTAssertEqual(box.system.string(forKey: "location-last"), missingFolder.path)
-        let secondLaunch = ScreenshotSettings(system: box.system, own: box.own, ownFolder: missingFolder) { applied += 1 }
+        let secondLaunch = ScreenshotSettings(system: box.system, own: box.own, ownFolder: missingFolder, isMacOS27OrNewer: false) { applied += 1 }
         XCTAssertTrue(secondLaunch.isOn)
         XCTAssertEqual(applied, 1, "Migration only runs once")
         try secondLaunch.useOwnFolder()
@@ -122,7 +146,7 @@ final class FileTests: XCTestCase {
         box.system.removeObject(forKey: "location-last")
         try secondLaunch.turnOn()
         XCTAssertEqual(box.system.string(forKey: "location-last"), missingFolder.path)
-        let restarted = ScreenshotSettings(system: box.system, own: box.own, ownFolder: missingFolder)
+        let restarted = ScreenshotSettings(system: box.system, own: box.own, ownFolder: missingFolder, isMacOS27OrNewer: false)
         restarted.turnOff()
         XCTAssertNil(box.system.object(forKey: "location-last"))
     }
