@@ -26,6 +26,14 @@ struct SettingsView: View {
                     Text("Save screenshots in Pictures › Screenshots")
                     Text("Turning this off puts macOS’s own settings back as they were.")
                 }
+                if settings.isOn, !settings.savesInOwnFolder {
+                    LabeledContent {
+                        Button("Use Pictures › Screenshots") { model.useOwnFolder() }.glassButton()
+                    } label: {
+                        Text("macOS save location")
+                        Text(settings.isLocationUnset ? "Currently saving to the Desktop." : "Currently saving to \(settings.folder.lastPathComponent).")
+                    }
+                }
                 Toggle("Copy new screenshots", isOn: $settings.copiesNew).disabled(!settings.isOn)
                 Toggle(isOn: Binding { settings.hidesThumbnail } set: { settings.setHidesThumbnail($0) }) {
                     Text("Hide Apple’s thumbnail in the corner")

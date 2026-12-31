@@ -322,6 +322,7 @@ public final class AppModel: ObservableObject {
     // MARK: Settings
 
     func turnOn() { do { try settings.turnOn() } catch { show(error) } }
+    func useOwnFolder() { do { try settings.useOwnFolder() } catch { show(error) } }
     func createFolder() { do { try settings.createFolder(); library.reload() } catch { show(error) } }
 
     var opensAtLogin: Bool {

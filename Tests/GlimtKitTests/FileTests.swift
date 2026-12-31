@@ -10,13 +10,76 @@ final class FileTests: XCTestCase {
 
     func testTurningOffPutsSettingsBack() throws {
         box.system.set("~/Elsewhere", forKey: "location")
+        box.system.set("~/Last", forKey: "location-last")
         try box.settings.turnOn()
         XCTAssertEqual(box.system.string(forKey: "location"), box.folder.path)
+        XCTAssertEqual(box.system.string(forKey: "location-last"), box.folder.path)
         XCTAssertEqual(box.system.object(forKey: "show-thumbnail") as? Bool, false)
+        XCTAssertTrue(box.settings.savesInOwnFolder)
+        XCTAssertFalse(box.settings.isLocationUnset)
         box.settings.turnOff()
         XCTAssertEqual(box.system.string(forKey: "location"), "~/Elsewhere")
+        XCTAssertEqual(box.system.string(forKey: "location-last"), "~/Last")
         XCTAssertNil(box.system.persistentDomain(forName: "x")) // No accidental domain.
         XCTAssertNil(box.system.object(forKey: "show-thumbnail"))
+    }
+
+    func testSettingsAreAppliedAndCanRepairLocation() throws {
+        var applied = 0
+        let settings = ScreenshotSettings(system: box.system, own: box.own, ownFolder: box.folder) { applied += 1 }
+        try settings.turnOn()
+        XCTAssertEqual(applied, 1)
+        XCTAssertTrue(settings.savesInOwnFolder)
+
+        box.system.removeObject(forKey: "location")
+        XCTAssertTrue(settings.isLocationUnset)
+        XCTAssertFalse(settings.savesInOwnFolder)
+
+        try settings.useOwnFolder()
+        XCTAssertEqual(applied, 2)
+        XCTAssertEqual(box.system.string(forKey: "location"), box.folder.path)
+        XCTAssertEqual(box.system.string(forKey: "location-last"), box.folder.path)
+        XCTAssertTrue(settings.savesInOwnFolder)
+        XCTAssertFalse(settings.isLocationUnset)
+
+        settings.setHidesThumbnail(false)
+        XCTAssertEqual(applied, 3)
+
+        settings.turnOff()
+        XCTAssertEqual(applied, 4)
+        XCTAssertNil(box.system.object(forKey: "location"))
+        XCTAssertNil(box.system.object(forKey: "location-last"))
+    }
+
+    func testLegacyEnabledInstallPreservesLocationLast() throws {
+        // Simulate upgrading from an older version where isOn was true without backing up location-last.
+        box.own.set(true, forKey: "isOn")
+        box.own.set("~/Before", forKey: "previousLocation")
+        box.system.set("~/LegacyLast", forKey: "location-last")
+
+        var applied = 0
+        let missingFolder = box.root.appendingPathComponent("NotCreatedYet")
+        box.system.set(missingFolder.path, forKey: "location")
+        let missingCheck = ScreenshotSettings(system: box.system, own: box.own, ownFolder: missingFolder) { applied += 1 }
+        XCTAssertTrue(missingCheck.savesInOwnFolder, "Directory URL hints should not break path equality")
+        XCTAssertEqual(applied, 1, "One-time migration applies when location already matches ownFolder")
+        XCTAssertEqual(box.system.string(forKey: "location-last"), missingFolder.path)
+        let secondLaunch = ScreenshotSettings(system: box.system, own: box.own, ownFolder: missingFolder) { applied += 1 }
+        XCTAssertTrue(secondLaunch.isOn)
+        XCTAssertEqual(applied, 1, "Migration only runs once")
+        try secondLaunch.useOwnFolder()
+        XCTAssertEqual(applied, 2)
+        secondLaunch.turnOff()
+        XCTAssertEqual(box.system.string(forKey: "location"), "~/Before")
+        XCTAssertEqual(box.system.string(forKey: "location-last"), "~/LegacyLast")
+
+        // A freshly enabled install where location-last was originally unset still removes it on turnOff after restart.
+        box.system.removeObject(forKey: "location-last")
+        try secondLaunch.turnOn()
+        XCTAssertEqual(box.system.string(forKey: "location-last"), missingFolder.path)
+        let restarted = ScreenshotSettings(system: box.system, own: box.own, ownFolder: missingFolder)
+        restarted.turnOff()
+        XCTAssertNil(box.system.object(forKey: "location-last"))
     }
 
     func testThumbnailCanBeShown() async throws {
