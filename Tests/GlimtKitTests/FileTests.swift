@@ -10,18 +10,57 @@ final class FileTests: XCTestCase {
 
     func testTurningOffPutsSettingsBack() throws {
         box.system.set("~/Elsewhere", forKey: "location")
+        box.system.set("~/ShotElsewhere", forKey: "location-screenshot")
+        box.system.set("~/RecElsewhere", forKey: "location-screenrecording")
         box.system.set("~/Last", forKey: "location-last")
         try box.settings.turnOn()
         XCTAssertEqual(box.system.string(forKey: "location"), box.folder.path)
+        XCTAssertEqual(box.system.string(forKey: "location-screenshot"), box.folder.path)
+        XCTAssertEqual(box.system.string(forKey: "location-screenrecording"), box.folder.path)
         XCTAssertEqual(box.system.string(forKey: "location-last"), box.folder.path)
         XCTAssertEqual(box.system.object(forKey: "show-thumbnail") as? Bool, false)
         XCTAssertTrue(box.settings.savesInOwnFolder)
         XCTAssertFalse(box.settings.isLocationUnset)
         box.settings.turnOff()
         XCTAssertEqual(box.system.string(forKey: "location"), "~/Elsewhere")
+        XCTAssertEqual(box.system.string(forKey: "location-screenshot"), "~/ShotElsewhere")
+        XCTAssertEqual(box.system.string(forKey: "location-screenrecording"), "~/RecElsewhere")
         XCTAssertEqual(box.system.string(forKey: "location-last"), "~/Last")
         XCTAssertNil(box.system.persistentDomain(forName: "x")) // No accidental domain.
         XCTAssertNil(box.system.object(forKey: "show-thumbnail"))
+    }
+
+    func testSplitLocationKeysAreMigratedAndRepaired() throws {
+        // Simulate Glimt 1.2.1 on macOS 27: split target keys exist, legacy location is set, split location keys are missing.
+        box.own.set(true, forKey: "isOn")
+        box.own.set(true, forKey: "hasSavedPreviousLocationLast")
+        box.own.set("~/Before", forKey: "previousLocation")
+        box.system.set("file", forKey: "target-screenshot")
+        box.system.set("file", forKey: "target-screenrecording")
+        box.system.set(box.folder.path, forKey: "location")
+        box.system.set(box.folder.path, forKey: "location-last")
+
+        var applied = 0
+        let settings = ScreenshotSettings(system: box.system, own: box.own, ownFolder: box.folder) { applied += 1 }
+        XCTAssertEqual(applied, 1)
+        XCTAssertEqual(box.system.string(forKey: "location-screenshot"), box.folder.path)
+        XCTAssertEqual(box.system.string(forKey: "location-screenrecording"), box.folder.path)
+        XCTAssertTrue(settings.savesInOwnFolder)
+
+        box.system.removeObject(forKey: "location-screenshot")
+        XCTAssertTrue(settings.isLocationUnset)
+        XCTAssertFalse(settings.savesInOwnFolder)
+
+        try settings.useOwnFolder()
+        XCTAssertEqual(applied, 2)
+        XCTAssertEqual(box.system.string(forKey: "location-screenshot"), box.folder.path)
+        XCTAssertEqual(box.system.string(forKey: "location-screenrecording"), box.folder.path)
+        XCTAssertTrue(settings.savesInOwnFolder)
+
+        settings.turnOff()
+        XCTAssertEqual(box.system.string(forKey: "location"), "~/Before")
+        XCTAssertNil(box.system.object(forKey: "location-screenshot"))
+        XCTAssertNil(box.system.object(forKey: "location-screenrecording"))
     }
 
     func testSettingsAreAppliedAndCanRepairLocation() throws {

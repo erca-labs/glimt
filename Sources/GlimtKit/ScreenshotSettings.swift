@@ -14,9 +14,17 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
     @Published public var copiesNew: Bool { didSet { own.set(copiesNew, forKey: "copiesNew") } }
     @Published var cleanUp: CleanUp { didSet { own.set(try? JSONEncoder().encode(cleanUp), forKey: "cleanUp") } }
 
-    private nonisolated static let keys = [("location", "previousLocation"), ("location-last", "previousLocationLast"), ("show-thumbnail", "previousShowThumbnail")]
-    private nonisolated static let observedKeys = ["location", "show-thumbnail"]
+    private nonisolated static let locationKeysToWrite = ["location", "location-screenshot", "location-screenrecording", "location-last"]
+    private nonisolated static let keys = [
+        ("location", "previousLocation"),
+        ("location-screenshot", "previousLocationScreenshot"),
+        ("location-screenrecording", "previousLocationScreenrecording"),
+        ("location-last", "previousLocationLast"),
+        ("show-thumbnail", "previousShowThumbnail"),
+    ]
+    private nonisolated static let observedKeys = ["location-screenshot", "location", "show-thumbnail"]
     private nonisolated static let savedLocationLastKey = "hasSavedPreviousLocationLast"
+    private nonisolated static let savedSplitLocationsKey = "hasSavedPreviousSplitLocations"
 
     public init(system: UserDefaults? = nil,
                 own: UserDefaults = .standard,
@@ -44,7 +52,7 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
     public override func observeValue(forKeyPath keyPath: String?, of object: Any?,
                                       change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
         DispatchQueue.main.async { [weak self] in
-            if keyPath == "location" { self?.locationChanged() } else { self?.thumbnailChanged() }
+            if keyPath == "location" || keyPath == "location-screenshot" { self?.locationChanged() } else { self?.thumbnailChanged() }
         }
     }
 
@@ -74,18 +82,31 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
         }
     }
 
+    /// macOS 27 split `location` and `target` into separate screenshot and screen-recording keys.
+    private var usesSplitLocations: Bool {
+        ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27
+            || system.object(forKey: "location-screenshot") != nil
+            || system.object(forKey: "location-screenrecording") != nil
+            || system.object(forKey: "target-screenshot") != nil
+            || system.object(forKey: "target-screenrecording") != nil
+    }
+
+    private var activeLocationKey: String { usesSplitLocations ? "location-screenshot" : "location" }
+
     /// Where macOS saves screenshots now.
     public var folder: URL {
-        guard let path = system.string(forKey: "location"), !path.isEmpty else { return ownFolder }
+        guard let path = system.string(forKey: activeLocationKey), !path.isEmpty else { return ownFolder }
         return URL(fileURLWithPath: (path as NSString).expandingTildeInPath, isDirectory: true)
     }
 
     /// Whether macOS has no custom folder set (so it saves to the Desktop).
-    public var isLocationUnset: Bool { system.string(forKey: "location").map(\.isEmpty) ?? true }
+    public var isLocationUnset: Bool { system.string(forKey: activeLocationKey).map(\.isEmpty) ?? true }
 
     /// Whether macOS is set to save screenshots in Glimt's own folder.
-    public var savesInOwnFolder: Bool {
-        guard let path = system.string(forKey: "location"), !path.isEmpty else { return false }
+    public var savesInOwnFolder: Bool { pathMatchesOwnFolder(system.string(forKey: activeLocationKey)) }
+
+    private func pathMatchesOwnFolder(_ path: String?) -> Bool {
+        guard let path, !path.isEmpty else { return false }
         return URL(fileURLWithPath: (path as NSString).expandingTildeInPath, isDirectory: true).standardizedFileURL.path
             == ownFolder.standardizedFileURL.path
     }
@@ -95,9 +116,9 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
         try FileManager.default.createDirectory(at: ownFolder, withIntermediateDirectories: true)
         for (key, saved) in Self.keys { own.set(system.object(forKey: key), forKey: saved) }
         own.set(true, forKey: Self.savedLocationLastKey)
+        own.set(true, forKey: Self.savedSplitLocationsKey)
         own.set(true, forKey: "isOn")
-        system.set(ownFolder.path, forKey: "location")
-        system.set(ownFolder.path, forKey: "location-last")
+        setOwnFolderLocations()
         system.set(!hidesThumbnail, forKey: "show-thumbnail")
         applySettings()
         isOn = true
@@ -107,9 +128,8 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
     public func useOwnFolder() throws {
         guard isOn else { return }
         try FileManager.default.createDirectory(at: ownFolder, withIntermediateDirectories: true)
-        savePreviousLocationLastIfNeeded()
-        system.set(ownFolder.path, forKey: "location")
-        system.set(ownFolder.path, forKey: "location-last")
+        savePreviousLocationBackupsIfNeeded()
+        setOwnFolderLocations()
         applySettings()
         objectWillChange.send()
     }
@@ -117,31 +137,46 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
     public func turnOff() {
         guard isOn else { return }
         let hasSavedLocationLast = own.bool(forKey: Self.savedLocationLastKey)
+        let hasSavedSplitLocations = own.bool(forKey: Self.savedSplitLocationsKey)
         for (key, saved) in Self.keys {
             if key == "location-last", !hasSavedLocationLast { continue }
+            if (key == "location-screenshot" || key == "location-screenrecording"), !hasSavedSplitLocations { continue }
             if let old = own.object(forKey: saved) { system.set(old, forKey: key) } else { system.removeObject(forKey: key) }
             own.removeObject(forKey: saved)
         }
         own.removeObject(forKey: Self.savedLocationLastKey)
+        own.removeObject(forKey: Self.savedSplitLocationsKey)
         own.set(false, forKey: "isOn")
         applySettings()
         isOn = false
     }
 
+    private func setOwnFolderLocations() {
+        for key in Self.locationKeysToWrite { system.set(ownFolder.path, forKey: key) }
+    }
+
     private func migrateLegacyInstallIfNeeded() {
-        guard !own.bool(forKey: Self.savedLocationLastKey) else { return }
-        savePreviousLocationLastIfNeeded()
-        // An older version may already have written `location` without reloading SystemUIServer or updating `location-last`.
-        if savesInOwnFolder {
-            system.set(ownFolder.path, forKey: "location-last")
+        let hadLocationLast = own.bool(forKey: Self.savedLocationLastKey)
+        let hadSplitLocations = own.bool(forKey: Self.savedSplitLocationsKey)
+        guard !hadLocationLast || !hadSplitLocations else { return }
+        savePreviousLocationBackupsIfNeeded()
+        // An older version may already have written `location` without setting macOS 27's split keys or reloading SystemUIServer.
+        if pathMatchesOwnFolder(system.string(forKey: "location")) {
+            setOwnFolderLocations()
             applySettings()
         }
     }
 
-    private func savePreviousLocationLastIfNeeded() {
-        guard !own.bool(forKey: Self.savedLocationLastKey) else { return }
-        own.set(system.object(forKey: "location-last"), forKey: "previousLocationLast")
-        own.set(true, forKey: Self.savedLocationLastKey)
+    private func savePreviousLocationBackupsIfNeeded() {
+        if !own.bool(forKey: Self.savedLocationLastKey) {
+            own.set(system.object(forKey: "location-last"), forKey: "previousLocationLast")
+            own.set(true, forKey: Self.savedLocationLastKey)
+        }
+        if !own.bool(forKey: Self.savedSplitLocationsKey) {
+            own.set(system.object(forKey: "location-screenshot"), forKey: "previousLocationScreenshot")
+            own.set(system.object(forKey: "location-screenrecording"), forKey: "previousLocationScreenrecording")
+            own.set(true, forKey: Self.savedSplitLocationsKey)
+        }
     }
 
     public func createFolder() throws {
