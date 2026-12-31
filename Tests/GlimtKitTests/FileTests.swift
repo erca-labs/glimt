@@ -51,6 +51,31 @@ final class FileTests: XCTestCase {
         XCTAssertNil(box.system.object(forKey: "location-last"))
     }
 
+    func testLegacyEnabledInstallPreservesLocationLast() throws {
+        // Simulate upgrading from an older version where isOn was true without backing up location-last.
+        box.own.set(true, forKey: "isOn")
+        box.own.set("~/Before", forKey: "previousLocation")
+        box.system.set(box.folder.path, forKey: "location")
+        box.system.set("~/LegacyLast", forKey: "location-last")
+
+        let upgraded = ScreenshotSettings(system: box.system, own: box.own, ownFolder: box.folder)
+        XCTAssertTrue(upgraded.isOn)
+        try upgraded.useOwnFolder()
+        XCTAssertEqual(box.system.string(forKey: "location-last"), box.folder.path)
+
+        upgraded.turnOff()
+        XCTAssertEqual(box.system.string(forKey: "location"), "~/Before")
+        XCTAssertEqual(box.system.string(forKey: "location-last"), "~/LegacyLast")
+
+        // A freshly enabled install where location-last was originally unset still removes it on turnOff after restart.
+        box.system.removeObject(forKey: "location-last")
+        try upgraded.turnOn()
+        XCTAssertEqual(box.system.string(forKey: "location-last"), box.folder.path)
+        let restarted = ScreenshotSettings(system: box.system, own: box.own, ownFolder: box.folder)
+        restarted.turnOff()
+        XCTAssertNil(box.system.object(forKey: "location-last"))
+    }
+
     func testThumbnailCanBeShown() async throws {
         box.system.set(false, forKey: "show-thumbnail")
         try box.settings.turnOn()

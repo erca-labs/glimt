@@ -16,6 +16,7 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
 
     private nonisolated static let keys = [("location", "previousLocation"), ("location-last", "previousLocationLast"), ("show-thumbnail", "previousShowThumbnail")]
     private nonisolated static let observedKeys = ["location", "show-thumbnail"]
+    private nonisolated static let savedLocationLastKey = "hasSavedPreviousLocationLast"
 
     public init(system: UserDefaults? = nil,
                 own: UserDefaults = .standard,
@@ -32,6 +33,7 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
         copiesNew = own.object(forKey: "copiesNew") as? Bool ?? true
         cleanUp = own.data(forKey: "cleanUp").flatMap { try? JSONDecoder().decode(CleanUp.self, from: $0) } ?? CleanUp()
         super.init()
+        if isOn { savePreviousLocationLastIfNeeded() }
         thumbnailChanged() // It may have been changed while Glimt wasn't running.
         // Also notices when these are changed in macOS's ⇧⌘5 options.
         for key in Self.observedKeys { systemDefaults.addObserver(self, forKeyPath: key, context: nil) }
@@ -92,6 +94,7 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
         guard !isOn else { return }
         try FileManager.default.createDirectory(at: ownFolder, withIntermediateDirectories: true)
         for (key, saved) in Self.keys { own.set(system.object(forKey: key), forKey: saved) }
+        own.set(true, forKey: Self.savedLocationLastKey)
         own.set(true, forKey: "isOn")
         system.set(ownFolder.path, forKey: "location")
         system.set(ownFolder.path, forKey: "location-last")
@@ -104,6 +107,7 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
     public func useOwnFolder() throws {
         guard isOn else { return }
         try FileManager.default.createDirectory(at: ownFolder, withIntermediateDirectories: true)
+        savePreviousLocationLastIfNeeded()
         system.set(ownFolder.path, forKey: "location")
         system.set(ownFolder.path, forKey: "location-last")
         applySettings()
@@ -112,13 +116,22 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
 
     public func turnOff() {
         guard isOn else { return }
+        let hasSavedLocationLast = own.bool(forKey: Self.savedLocationLastKey)
         for (key, saved) in Self.keys {
+            if key == "location-last", !hasSavedLocationLast { continue }
             if let old = own.object(forKey: saved) { system.set(old, forKey: key) } else { system.removeObject(forKey: key) }
             own.removeObject(forKey: saved)
         }
+        own.removeObject(forKey: Self.savedLocationLastKey)
         own.set(false, forKey: "isOn")
         applySettings()
         isOn = false
+    }
+
+    private func savePreviousLocationLastIfNeeded() {
+        guard !own.bool(forKey: Self.savedLocationLastKey) else { return }
+        own.set(system.object(forKey: "location-last"), forKey: "previousLocationLast")
+        own.set(true, forKey: Self.savedLocationLastKey)
     }
 
     public func createFolder() throws {
