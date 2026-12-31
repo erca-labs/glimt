@@ -14,7 +14,8 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
     @Published public var copiesNew: Bool { didSet { own.set(copiesNew, forKey: "copiesNew") } }
     @Published var cleanUp: CleanUp { didSet { own.set(try? JSONEncoder().encode(cleanUp), forKey: "cleanUp") } }
 
-    private nonisolated static let locationKeysToWrite = ["location", "location-screenshot", "location-screenrecording", "location-last"]
+    private nonisolated static let legacyLocationKeysToWrite = ["location", "location-last"]
+    private nonisolated static let splitLocationKeysToWrite = ["location-screenshot", "location-screenrecording"]
     private nonisolated static let keys = [
         ("location", "previousLocation"),
         ("location-screenshot", "previousLocationScreenshot"),
@@ -85,8 +86,6 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
     /// macOS 27 split `location` and `target` into separate screenshot and screen-recording keys.
     private var usesSplitLocations: Bool {
         ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27
-            || system.object(forKey: "location-screenshot") != nil
-            || system.object(forKey: "location-screenrecording") != nil
             || system.object(forKey: "target-screenshot") != nil
             || system.object(forKey: "target-screenrecording") != nil
     }
@@ -114,9 +113,13 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
     public func turnOn() throws {
         guard !isOn else { return }
         try FileManager.default.createDirectory(at: ownFolder, withIntermediateDirectories: true)
-        for (key, saved) in Self.keys { own.set(system.object(forKey: key), forKey: saved) }
+        let saveSplit = usesSplitLocations
+        for (key, saved) in Self.keys {
+            if Self.splitLocationKeysToWrite.contains(key), !saveSplit { continue }
+            own.set(system.object(forKey: key), forKey: saved)
+        }
         own.set(true, forKey: Self.savedLocationLastKey)
-        own.set(true, forKey: Self.savedSplitLocationsKey)
+        if saveSplit { own.set(true, forKey: Self.savedSplitLocationsKey) }
         own.set(true, forKey: "isOn")
         setOwnFolderLocations()
         system.set(!hidesThumbnail, forKey: "show-thumbnail")
@@ -140,7 +143,7 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
         let hasSavedSplitLocations = own.bool(forKey: Self.savedSplitLocationsKey)
         for (key, saved) in Self.keys {
             if key == "location-last", !hasSavedLocationLast { continue }
-            if (key == "location-screenshot" || key == "location-screenrecording"), !hasSavedSplitLocations { continue }
+            if Self.splitLocationKeysToWrite.contains(key), !hasSavedSplitLocations { continue }
             if let old = own.object(forKey: saved) { system.set(old, forKey: key) } else { system.removeObject(forKey: key) }
             own.removeObject(forKey: saved)
         }
@@ -152,13 +155,16 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
     }
 
     private func setOwnFolderLocations() {
-        for key in Self.locationKeysToWrite { system.set(ownFolder.path, forKey: key) }
+        for key in Self.legacyLocationKeysToWrite { system.set(ownFolder.path, forKey: key) }
+        if usesSplitLocations {
+            for key in Self.splitLocationKeysToWrite { system.set(ownFolder.path, forKey: key) }
+        }
     }
 
     private func migrateLegacyInstallIfNeeded() {
-        let hadLocationLast = own.bool(forKey: Self.savedLocationLastKey)
-        let hadSplitLocations = own.bool(forKey: Self.savedSplitLocationsKey)
-        guard !hadLocationLast || !hadSplitLocations else { return }
+        let needsLocationLast = !own.bool(forKey: Self.savedLocationLastKey)
+        let needsSplitLocations = usesSplitLocations && !own.bool(forKey: Self.savedSplitLocationsKey)
+        guard needsLocationLast || needsSplitLocations else { return }
         savePreviousLocationBackupsIfNeeded()
         // An older version may already have written `location` without setting macOS 27's split keys or reloading SystemUIServer.
         if pathMatchesOwnFolder(system.string(forKey: "location")) {
@@ -172,7 +178,7 @@ public final class ScreenshotSettings: NSObject, ObservableObject {
             own.set(system.object(forKey: "location-last"), forKey: "previousLocationLast")
             own.set(true, forKey: Self.savedLocationLastKey)
         }
-        if !own.bool(forKey: Self.savedSplitLocationsKey) {
+        if usesSplitLocations, !own.bool(forKey: Self.savedSplitLocationsKey) {
             own.set(system.object(forKey: "location-screenshot"), forKey: "previousLocationScreenshot")
             own.set(system.object(forKey: "location-screenrecording"), forKey: "previousLocationScreenrecording")
             own.set(true, forKey: Self.savedSplitLocationsKey)

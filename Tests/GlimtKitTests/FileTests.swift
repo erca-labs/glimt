@@ -10,21 +10,17 @@ final class FileTests: XCTestCase {
 
     func testTurningOffPutsSettingsBack() throws {
         box.system.set("~/Elsewhere", forKey: "location")
-        box.system.set("~/ShotElsewhere", forKey: "location-screenshot")
-        box.system.set("~/RecElsewhere", forKey: "location-screenrecording")
         box.system.set("~/Last", forKey: "location-last")
         try box.settings.turnOn()
         XCTAssertEqual(box.system.string(forKey: "location"), box.folder.path)
-        XCTAssertEqual(box.system.string(forKey: "location-screenshot"), box.folder.path)
-        XCTAssertEqual(box.system.string(forKey: "location-screenrecording"), box.folder.path)
         XCTAssertEqual(box.system.string(forKey: "location-last"), box.folder.path)
+        XCTAssertNil(box.system.object(forKey: "location-screenshot"))
+        XCTAssertNil(box.system.object(forKey: "location-screenrecording"))
         XCTAssertEqual(box.system.object(forKey: "show-thumbnail") as? Bool, false)
         XCTAssertTrue(box.settings.savesInOwnFolder)
         XCTAssertFalse(box.settings.isLocationUnset)
         box.settings.turnOff()
         XCTAssertEqual(box.system.string(forKey: "location"), "~/Elsewhere")
-        XCTAssertEqual(box.system.string(forKey: "location-screenshot"), "~/ShotElsewhere")
-        XCTAssertEqual(box.system.string(forKey: "location-screenrecording"), "~/RecElsewhere")
         XCTAssertEqual(box.system.string(forKey: "location-last"), "~/Last")
         XCTAssertNil(box.system.persistentDomain(forName: "x")) // No accidental domain.
         XCTAssertNil(box.system.object(forKey: "show-thumbnail"))
@@ -61,6 +57,16 @@ final class FileTests: XCTestCase {
         XCTAssertEqual(box.system.string(forKey: "location"), "~/Before")
         XCTAssertNil(box.system.object(forKey: "location-screenshot"))
         XCTAssertNil(box.system.object(forKey: "location-screenrecording"))
+
+        // Pre-existing split location keys are backed up and restored on turnOn/turnOff.
+        box.system.set("~/ShotElsewhere", forKey: "location-screenshot")
+        box.system.set("~/RecElsewhere", forKey: "location-screenrecording")
+        try settings.turnOn()
+        XCTAssertEqual(box.system.string(forKey: "location-screenshot"), box.folder.path)
+        XCTAssertEqual(box.system.string(forKey: "location-screenrecording"), box.folder.path)
+        settings.turnOff()
+        XCTAssertEqual(box.system.string(forKey: "location-screenshot"), "~/ShotElsewhere")
+        XCTAssertEqual(box.system.string(forKey: "location-screenrecording"), "~/RecElsewhere")
     }
 
     func testSettingsAreAppliedAndCanRepairLocation() throws {
