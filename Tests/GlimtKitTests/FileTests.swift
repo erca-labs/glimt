@@ -10,13 +10,45 @@ final class FileTests: XCTestCase {
 
     func testTurningOffPutsSettingsBack() throws {
         box.system.set("~/Elsewhere", forKey: "location")
+        box.system.set("~/Last", forKey: "location-last")
         try box.settings.turnOn()
         XCTAssertEqual(box.system.string(forKey: "location"), box.folder.path)
+        XCTAssertEqual(box.system.string(forKey: "location-last"), box.folder.path)
         XCTAssertEqual(box.system.object(forKey: "show-thumbnail") as? Bool, false)
+        XCTAssertTrue(box.settings.savesInOwnFolder)
+        XCTAssertFalse(box.settings.isLocationUnset)
         box.settings.turnOff()
         XCTAssertEqual(box.system.string(forKey: "location"), "~/Elsewhere")
+        XCTAssertEqual(box.system.string(forKey: "location-last"), "~/Last")
         XCTAssertNil(box.system.persistentDomain(forName: "x")) // No accidental domain.
         XCTAssertNil(box.system.object(forKey: "show-thumbnail"))
+    }
+
+    func testSettingsAreAppliedAndCanRepairLocation() throws {
+        var applied = 0
+        let settings = ScreenshotSettings(system: box.system, own: box.own, ownFolder: box.folder) { applied += 1 }
+        try settings.turnOn()
+        XCTAssertEqual(applied, 1)
+        XCTAssertTrue(settings.savesInOwnFolder)
+
+        box.system.removeObject(forKey: "location")
+        XCTAssertTrue(settings.isLocationUnset)
+        XCTAssertFalse(settings.savesInOwnFolder)
+
+        try settings.useOwnFolder()
+        XCTAssertEqual(applied, 2)
+        XCTAssertEqual(box.system.string(forKey: "location"), box.folder.path)
+        XCTAssertEqual(box.system.string(forKey: "location-last"), box.folder.path)
+        XCTAssertTrue(settings.savesInOwnFolder)
+        XCTAssertFalse(settings.isLocationUnset)
+
+        settings.setHidesThumbnail(false)
+        XCTAssertEqual(applied, 3)
+
+        settings.turnOff()
+        XCTAssertEqual(applied, 4)
+        XCTAssertNil(box.system.object(forKey: "location"))
+        XCTAssertNil(box.system.object(forKey: "location-last"))
     }
 
     func testThumbnailCanBeShown() async throws {
