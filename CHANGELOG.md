@@ -2,6 +2,11 @@
 
 The part for a version is shown on GitHub, and in Glimt before it is installed. What isn't released yet is under "Next".
 
+## 1.2.2
+
+- Fixes screenshot and screen-recording save locations on macOS 27, which uses separate `location-screenshot` and `location-screenrecording` settings.
+- Already-enabled installations are migrated automatically without overwriting locations you picked yourself.
+
 ## 1.2.1
 
 - Fixes a problem where screenshots could keep saving to the Desktop after turning on **Save screenshots in Pictures › Screenshots**.
