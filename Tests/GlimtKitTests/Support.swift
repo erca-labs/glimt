@@ -14,7 +14,7 @@ final class Sandbox {
         own = UserDefaults(suiteName: names[0])!
         system = UserDefaults(suiteName: names[1])!
         board = NSPasteboard(name: .init(names[0]))
-        settings = ScreenshotSettings(system: system, own: own, ownFolder: root.appendingPathComponent("Pictures/Screenshots"))
+        settings = ScreenshotSettings(system: system, own: own, ownFolder: root.appendingPathComponent("Pictures/Screenshots"), isMacOS27OrNewer: false)
         try FileManager.default.createDirectory(at: root.appendingPathComponent("Desktop"), withIntermediateDirectories: true)
     }
 
